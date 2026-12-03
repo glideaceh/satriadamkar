@@ -1,0 +1,3815 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAMKAR - Pemadam Kebakaran & Penyelamatan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/glideaceh/satriadamkar/stylev3.css"> 
+
+    <style>
+      /* Efek Hover untuk Card Tipe Berita (Warna Merah) */
+.news-card.tipe-berita:hover .news-card-title,
+.news-card.tipe-berita:hover .news-read-more {
+    color: #dc2626 !important;
+    transition: color 0.3s ease;
+}
+
+.news-card.tipe-informasi .news-read-more {
+    color: #2563eb !important;}
+    
+/* Efek Hover untuk Card Tipe Informasi (Warna Biru) */
+.news-card.tipe-informasi:hover .news-card-title,
+.news-card.tipe-informasi:hover .news-read-more {
+    color: #2563eb !important;
+    transition: color 0.3s ease;
+}
+
+.news-card.tipe-edukasi .news-read-more {
+    color: #f59e0b !important;}
+       /* Efek Hover untuk Card Tipe Edukasi (Warna Oranye) */
+.news-card.tipe-edukasi:hover .news-card-title,
+.news-card.tipe-edukasi:hover .news-read-more {
+    color: #f59e0b !important;
+    transition: color 0.3s ease;
+}
+
+/* Sembunyikan navbar bottom utama saat sidebar cek kode tiket atau sidebar tiket aktif */
+body.hide-bottom-nav .bottom-nav {
+    display: none !important;
+}
+
+/* --- DESAIN FORM LAPORAN MODERN & SMOOTH --- */
+.form-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.modern-group { position: relative; margin-bottom: 1.25rem; }
+.form-input-modern, .form-select-modern { 
+    width: 100%; padding: 1.25rem 1rem 0.5rem; 
+    border: 2px solid #e2e8f0; border-radius: 0.75rem; 
+    font-size: 0.875rem; background: #f8fafc; outline: none; transition: all 0.3s ease; 
+}
+.form-input-modern:focus, .form-select-modern:focus { 
+    border-color: #dc2626; background: #ffffff; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1); 
+}
+.floating-label { 
+    position: absolute; left: 1rem; top: 1rem; color: #64748b; font-size: 0.875rem; 
+    transition: 0.3s ease; pointer-events: none; 
+}
+.form-input-modern:focus ~ .floating-label, 
+.form-input-modern:not(:placeholder-shown) ~ .floating-label,
+.form-select-modern:focus ~ .floating-label,
+.form-select-modern:not([value=""]) ~ .floating-label { 
+    top: 0.3rem; font-size: 0.7rem; color: #dc2626; font-weight: 700; 
+}
+/* Animasi Form Kategori Lainnya */
+.hidden-smooth { max-height: 0; opacity: 0; overflow: hidden; margin-bottom: 0; transition: max-height 0.4s ease, opacity 0.4s ease, margin 0.4s ease; }
+.show-smooth { max-height: 100px; opacity: 1; margin-bottom: 1.25rem; transition: max-height 0.4s ease, opacity 0.4s ease, margin 0.4s ease; }
+.dropzone-modern { border: 2px dashed #cbd5e1; border-radius: 0.75rem; padding: 1.5rem; text-align: center; background: #f8fafc; cursor: pointer; transition: 0.3s ease; }
+.dropzone-modern:hover { border-color: #dc2626; background: #fef2f2; }
+@media (max-width: 600px) { .form-row-grid { grid-template-columns: 1fr; gap: 0; } }
+
+/* --- 1. UBAH REPORT MODAL MENJADI SIDEBAR / DRAWER KANAN --- */
+#reportModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+}
+#reportModal .modal-card.lg {
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0,0,0,0.25);
+    overflow: hidden;
+}
+#reportModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+#reportModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+#reportModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+/* --- SIDEBAR / DRAWER KANAN UNTUK MENU INFORMASI (CEK KODE TIKET) --- */
+#trackingSidebarModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+    z-index: 9998;
+}
+#trackingSidebarModal .modal-card.lg {
+    width: 100%;
+    max-width: 540px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    background: #f1f5f9;
+}
+#trackingSidebarModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+#trackingSidebarModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+#trackingSidebarModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+/* --- SIDEBAR / DRAWER KANAN UNTUK TIKET PENGADUAN (E-TICKET) --- */
+#ticketSidebarModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+    z-index: 9997;
+}
+#ticketSidebarModal .modal-card.lg {
+    width: 100%;
+    max-width: 500px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    background: #f1f5f9;
+}
+#ticketSidebarModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+#ticketSidebarModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+#ticketSidebarModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+.ticket-sidebar-navbar {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.25);
+    z-index: 20;
+}
+
+.ticket-sidebar-body {
+    padding: 1.15rem 1.25rem 2rem;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+/* --- STICKY FOOTER TOMBOL KIRIM LAPORAN --- */
+.report-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -8px 20px -5px rgba(15, 23, 42, 0.08);
+    z-index: 30;
+    flex-shrink: 0;
+}
+
+.btn-submit-report-modern {
+    width: 100%;
+    border-radius: 0.875rem;
+    padding: 0.95rem 1.25rem;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    border: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    box-shadow: 0 8px 18px -4px rgba(220, 38, 38, 0.45);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-submit-report-modern:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(220, 38, 38, 0.55);
+}
+.btn-submit-report-modern:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* --- CUSTOM SELECT DROPDOWN KEREN & MODERN --- */
+.custom-select-wrapper {
+    position: relative;
+    width: 100%;
+    user-select: none;
+}
+
+.custom-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.custom-select-trigger:hover {
+    border-color: #dc2626;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08);
+}
+
+.custom-select-wrapper.open .custom-select-trigger {
+    border-color: #dc2626;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.custom-select-value {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.custom-select-value i {
+    color: #dc2626;
+    font-size: 1.1rem;
+}
+
+.custom-select-arrow {
+    font-size: 0.8rem;
+    color: #64748b;
+    transition: transform 0.3s ease;
+}
+
+.custom-select-wrapper.open .custom-select-arrow {
+    transform: rotate(180deg);
+    color: #dc2626;
+}
+
+.custom-options-container {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 2px solid #fee2e2;
+    border-radius: 0.875rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.custom-select-wrapper.open .custom-options-container {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.custom-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.custom-option i {
+    width: 1.25rem;
+    text-align: center;
+    color: #94a3b8;
+    transition: color 0.2s ease;
+}
+
+.custom-option:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.custom-option:hover i {
+    color: #dc2626;
+}
+
+.custom-option.selected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.custom-option.selected i {
+    color: #dc2626;
+}
+
+/* --- SIDEBAR / DRAWER KANAN UNTUK DETAIL BERITA & INFORMASI (FULL TOP) --- */
+#newsDetailModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+    z-index: 9999;
+}
+
+#newsDetailModal .modal-card.lg {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: 100vh;
+    max-height: 100vh;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+}
+
+#newsDetailModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+
+#newsDetailModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#newsDetailModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+#newsDetailModal .news-reader-hero {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+    height: 240px;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    #newsDetailModal .modal-card.lg {
+        max-width: 100vw;
+    }
+}
+
+/* ======================================================== */
+/* LIST CARD RIWAYAT PENGADUAN BERBASIS PERANGKAT           */
+/* ======================================================== */
+@keyframes riwayatCardEnter {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.riwayat-device-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 0.3rem 0.7rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.riwayat-card-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #dc2626;
+    border-radius: 1.1rem;
+    padding: 1rem 1.15rem;
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: riwayatCardEnter 0.4s ease forwards;
+}
+
+.riwayat-card-item:hover {
+    transform: translateY(-2px);
+    border-color: #fca5a5;
+    border-left-color: #dc2626;
+    box-shadow: 0 12px 24px -8px rgba(220, 38, 38, 0.16);
+}
+
+.riwayat-card-item:active {
+    transform: scale(0.99);
+}
+
+.riwayat-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+}
+
+.riwayat-ticket-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.45rem;
+}
+
+.riwayat-status-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.22rem 0.6rem;
+    border-radius: 9999px;
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.riwayat-card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.25rem;
+}
+
+.riwayat-card-address {
+    font-size: 0.78rem;
+    color: #475569;
+    margin: 0 0 0.6rem;
+    line-height: 1.4;
+}
+
+.riwayat-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: #64748b;
+    padding-top: 0.55rem;
+    border-top: 1px dashed #e2e8f0;
+}
+
+.riwayat-open-ticket-hint {
+    font-weight: 700;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* ======================================================== */
+/* KARTU TIKET PENGADUAN MODERN, BERANIMASI & SMOOTH        */
+/* ======================================================== */
+@keyframes ticketPopIn {
+    0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes checkScaleBounce {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.18); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+@keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.ticket-page-wrapper {
+    padding: 0.25rem 0 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.ticket-card-modern {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.16), 0 4px 16px -4px rgba(220, 38, 38, 0.08);
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+    animation: ticketPopIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    position: relative;
+}
+
+.ticket-header-banner {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 60%, #7f1d1d 100%);
+    padding: 1.75rem 1.5rem 1.5rem;
+    text-align: center;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.ticket-header-banner::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.ticket-header-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -50px;
+    left: -30px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.ticket-success-badge {
+    width: 3.6rem;
+    height: 3.6rem;
+    margin: 0 auto 0.8rem;
+    border-radius: 50%;
+    background: #10b981;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    animation: checkScaleBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both, pulseRing 2s infinite 0.9s;
+    position: relative;
+    z-index: 2;
+}
+
+.ticket-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0 0 0.25rem;
+    letter-spacing: -0.01em;
+    position: relative;
+    z-index: 2;
+}
+
+.ticket-subtitle {
+    font-size: 0.76rem;
+    color: #fecaca;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.ticket-perforation {
+    position: relative;
+    height: 28px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ticket-perforation::before,
+.ticket-perforation::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+}
+
+.ticket-perforation::before {
+    left: -13px;
+}
+
+.ticket-perforation::after {
+    right: -13px;
+}
+
+.ticket-dashed-line {
+    width: calc(100% - 44px);
+    border-top: 2px dashed #cbd5e1;
+}
+
+.ticket-id-section {
+    padding: 0.75rem 1.5rem 1.25rem;
+    text-align: center;
+}
+
+.ticket-id-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.ticket-id-box {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+    border: 2px dashed #fca5a5;
+    border-radius: 1rem;
+    padding: 0.95rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.ticket-id-box:hover {
+    border-color: #dc2626;
+    transform: translateY(-1px);
+}
+
+.ticket-id-box::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    animation: shimmerSweep 2.8s infinite;
+    pointer-events: none;
+}
+
+.ticket-code-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #b91c1c;
+    letter-spacing: 0.05em;
+}
+
+.btn-copy-ticket {
+    position: relative;
+    z-index: 2;
+    background: #dc2626;
+    border: 1px solid #b91c1c;
+    color: #ffffff;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.btn-copy-ticket:hover {
+    background: #991b1b;
+    transform: translateY(-1px);
+}
+
+.ticket-details-body {
+    padding: 0.25rem 1.5rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.ticket-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    font-size: 0.8rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ticket-detail-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.ticket-detail-key {
+    color: #64748b;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.ticket-detail-val {
+    color: #0f172a;
+    font-weight: 700;
+    text-align: right;
+    word-break: break-word;
+}
+
+.ticket-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #fef3c7;
+    color: #b45309;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.ticket-barcode-visual {
+    margin-top: 0.4rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #e2e8f0;
+    text-align: center;
+}
+
+.barcode-bars {
+    height: 32px;
+    width: 78%;
+    margin: 0 auto 0.3rem;
+    background: repeating-linear-gradient(
+        90deg,
+        #1e293b 0px, #1e293b 2px,
+        transparent 2px, transparent 5px,
+        #1e293b 5px, #1e293b 9px,
+        transparent 9px, transparent 11px,
+        #1e293b 11px, #1e293b 12px,
+        transparent 12px, transparent 16px
+    );
+    opacity: 0.8;
+}
+
+.ticket-actions-group {
+    padding: 0 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.btn-ticket-primary {
+    width: 100%;
+    padding: 0.85rem;
+    border-radius: 0.875rem;
+    border: none;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-ticket-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.3);
+}
+
+.btn-ticket-secondary {
+    width: 100%;
+    padding: 0.78rem;
+    border-radius: 0.875rem;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.btn-ticket-secondary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+/* ======================================================== */
+/* PELACAKAN TAHAPAN PROGRESS PENANGANAN (SIDEBAR)          */
+/* ======================================================== */
+@keyframes trackingFadeSlide {
+    0% { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes radarPing {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.tracking-sidebar-navbar {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.25);
+    z-index: 20;
+}
+
+.tracking-sidebar-body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.tracking-hero-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #7f1d1d 100%);
+    color: #ffffff;
+    border-radius: 1.35rem;
+    padding: 1.25rem;
+    box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.28);
+    margin-bottom: 1.1rem;
+    position: relative;
+    overflow: hidden;
+    animation: trackingFadeSlide 0.4s ease forwards;
+}
+
+.tracking-search-form {
+    display: flex;
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+    position: relative;
+    z-index: 2;
+}
+
+.tracking-code-input {
+    flex-grow: 1;
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    border: 2px solid transparent;
+    border-radius: 0.85rem;
+    padding: 0.75rem 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    outline: none;
+    transition: all 0.25s ease;
+    min-width: 0;
+}
+
+.tracking-code-input:focus {
+    border-color: #f87171;
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.25);
+}
+
+.tracking-submit-btn {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.85rem;
+    padding: 0 1.1rem;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 8px 18px -4px rgba(239, 68, 68, 0.5);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.tracking-submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px -4px rgba(239, 68, 68, 0.65);
+}
+
+.tracking-section-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    padding: 1.2rem;
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.08);
+    margin-bottom: 1rem;
+    animation: trackingFadeSlide 0.45s ease forwards;
+}
+
+.tracking-section-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.progress-timeline {
+    position: relative;
+    padding-left: 1.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.progress-timeline::before {
+    content: "";
+    position: absolute;
+    left: 0.62rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 3px;
+    background: #e2e8f0;
+    border-radius: 9999px;
+}
+
+.timeline-step-item {
+    position: relative;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.9rem;
+    padding: 0.7rem 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.timeline-step-item.completed {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.timeline-step-item.active-latest {
+    background: #fef2f2;
+    border-color: #fecaca;
+    transform: translateX(3px);
+}
+
+.timeline-step-dot {
+    position: absolute;
+    left: -1.62rem;
+    top: 0.85rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: #cbd5e1;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 2px #cbd5e1;
+    transition: all 0.3s ease;
+}
+
+.timeline-step-item.completed .timeline-step-dot {
+    background: #10b981;
+    box-shadow: 0 0 0 2px #10b981;
+}
+
+.timeline-step-item.active-latest .timeline-step-dot {
+    background: #dc2626;
+    box-shadow: 0 0 0 2px #dc2626;
+    animation: radarPing 2s infinite;
+}
+
+.timeline-step-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.18rem;
+}
+
+.timeline-step-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.timeline-step-item.completed .timeline-step-time {
+    color: #047857;
+}
+
+.timeline-step-item.active-latest .timeline-step-time {
+    color: #b91c1c;
+}
+
+.evidence-photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+@media (max-width: 520px) {
+    .evidence-photo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.evidence-photo-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.evidence-photo-frame {
+    width: 100%;
+    height: 165px;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.evidence-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.evidence-photo-box:hover .evidence-photo-frame img {
+    transform: scale(1.04);
+}
+
+.evidence-photo-caption {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tracking-map-box {
+    width: 100%;
+    height: 220px;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    z-index: 1;
+}
+
+/* --- TOMBOL SHARE BULAT STICKY BOTTOM PADA DETAIL BERITA --- */
+.news-share-sticky-wrap {
+    position: sticky;
+    bottom: 1.25rem;
+    z-index: 35;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 1.25rem;
+    margin-top: auto;
+    pointer-events: none;
+}
+
+.btn-news-share-floating {
+    pointer-events: auto;
+    width: 3.35rem;
+    height: 3.35rem;
+    border-radius: 9999px;
+    border: none;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -4px rgba(220, 38, 38, 0.5), 0 4px 10px -2px rgba(15, 23, 42, 0.25);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.btn-news-share-floating:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 14px 28px -4px rgba(220, 38, 38, 0.6), 0 6px 14px -2px rgba(15, 23, 42, 0.3);
+}
+
+.btn-news-share-floating:active {
+    transform: scale(0.95);
+}
+
+#newsDetailModal.hidden .news-share-sticky-wrap {
+    display: none;
+}
+
+.tracking-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #047857;
+    background: #d1fae5;
+    padding: 0.22rem 0.55rem;
+    border-radius: 9999px;
+}
+    </style>
+</head>
+<body>
+
+    <!-- Top Header Curve & Branding -->
+    <header class="header">
+        <div class="header-blob-1"></div>
+        <div class="header-blob-2"></div>
+
+        <div class="header-container">
+            <div class="header-top-bar">
+                <div class="brand-wrapper">
+                    <div class="brand-logo-box" onclick="scrollToTop()">
+                        <div class="brand-logo-icon">
+                            <i class="fa-solid fa-fire-extinguisher"></i>
+                        </div>
+                    </div>
+                    <div class="brand-info">
+                        <div class="brand-title-row">
+                            <h1 class="brand-title">SATRIA DAMKAR</h1>
+                            <span class="badge-siaga">
+                                <span class="beacon-dot"></span>
+                                SIAGA 24 JAM
+                            </span>
+                        </div>
+                        <p class="brand-subtitle">Sistem Aksi Terpadu Responsif Inovatif</p>
+                        <p class="brand-motto">Cepat Merespons, Sigap Menyelamatkan, Siap Melindungi</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW ANIMATED SEARCH FORM -->
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari layanan, informasi, atau berita...">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <button class="search-btn" onclick="handleSearch()">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-container">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: BERANDA (HALAMAN UTAMA EKSISTING)   -->
+        <!-- ========================================== -->
+        <div id="tab-beranda" class="app-page active-page">
+            
+            <!-- Hero Carousel & Quick SOS Emergency Banner -->
+            <section class="hero-section" style="margin-bottom: 1.5rem">
+                <div id="carouselSlides" class="carousel-slides">
+                    <div class="carousel-item active">
+                        <img src="https://png.pngtree.com/thumb_back/fh260/background/20240726/pngtree-the-group-of-firefighters-fighting-a-fire-image_15926651.jpg" alt="Firefighter Hero" class="carousel-img">
+                        <div class="carousel-overlay"></div>
+                        <div class="carousel-content">
+                            <span class="hero-tag red">
+                                <i class="fa-solid fa-fire-flame-curved animate-pulse"></i> Tanggap Darurat 24/7
+                            </span>
+                            <h2 class="hero-title">
+                                Kami Siap Melayani & Menyelamatkan Anda
+                            </h2>
+                            <p class="hero-desc">
+                                Layanan gratis penanggulangan kebakaran, evakuasi darurat, penyelamatkan hewan, dan edukasi bencana.
+                            </p>
+                            
+                            <button onclick="openEmergencyModal()" class="btn-call-sos">
+                                <span class="btn-call-sos-icon">
+                                    <i class="fa-solid fa-phone-volume"></i>
+                                </span>
+                                <span>HUBUNGI 112</span>
+                                <i class="fa-solid fa-chevron-right btn-call-sos-arrow"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <img src="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg" alt="Rescue Operation" class="carousel-img">
+                        <div class="carousel-overlay"></div>
+                        <div class="carousel-content">
+                            <span class="hero-tag amber">
+                                <i class="fa-solid fa-hand-holding-hand"></i> Layanan Rescue
+                            </span>
+                            <h2 class="hero-title">
+                                Penyelamatan Medis & Bencana Alam
+                            </h2>
+                            <p class="hero-desc">
+                                Tim Reaksi Cepat siap membantu evakuasi sarang tawon, ular, banjir, hingga pohon tumbang.
+                            </p>
+                            <button onclick="openReportModal('rescue')" class="btn-hero-secondary">
+                                <i class="fa-solid fa-kit-medical" style="color: #dc2626;"></i>
+                                <span>Minta Bantuan Rescue</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="carousel-controls">
+                    <button onclick="prevSlide()" class="btn-carousel-ctrl">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="dots-container">
+                        <span class="slide-dot active"></span>
+                        <span class="slide-dot inactive"></span>
+                    </div>
+                    <button onclick="nextSlide()" class="btn-carousel-ctrl">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Main Interactive Menu Grid -->
+            <section class="services-section" style="margin-bottom: 2rem">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fa-solid fa-grid-2" style="color: #dc2626;"></i> Layanan Utama
+                    </h3>
+                </div>
+
+                <div class="services-grid">
+                    <button onclick="scrollToTop()" class="service-card svc-red">
+                        <div class="service-icon">
+                            <i class="fa-solid fa-house-fire"></i>
+                        </div>
+                        <span class="service-label">Pos</span>
+                    </button>
+
+                    <!-- Menu Grid Informasi membuka Sidebar Cek Kode Tiket & Tahapan Progress -->
+                    <button onclick="openTrackingTicketSidebar()" class="service-card svc-teal">
+                        <div class="service-icon">
+                            <i class="fa-solid fa-magnifying-glass-location"></i>
+                        </div>
+                        <span class="service-label">Informasi</span>
+                    </button>
+
+                    <button onclick="openInfografisModal()" class="service-card svc-indigo">
+                        <div class="service-icon">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <span class="service-label">Infografis</span>
+                    </button>
+
+                    <button onclick="openReportModal('lapor')" class="service-card svc-rose">
+                        <div class="service-icon">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <span class="service-label">Lapor</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Live Realtime Stats Bar -->
+            <section class="stats-section-wrapper" style="margin-bottom: 2rem">
+                <h3 class="stats-section-title">Statistik Realtime</h3>
+                
+                <div class="stats-bar-modern" id="statsBarTrack">
+                    <div class="stat-card-modern bg-red">
+                        <div class="stat-icon-wrapper icon-total">
+                            <i class="fa-solid fa-fire-extinguisher"></i>
+                        </div>
+                        <div class="stat-text-wrapper">
+                            <p class="stat-label-modern">Total Penanganan</p>
+                            <h4 class="stat-value-modern">1,248</h4>
+                        </div>
+                    </div>
+                    <div class="stat-card-modern bg-amber">
+                        <div class="stat-icon-wrapper icon-armada">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <div class="stat-text-wrapper">
+                            <p class="stat-label-modern">Armada Siaga</p>
+                            <h4 class="stat-value-modern">24</h4>
+                        </div>
+                    </div>
+                    <div class="stat-card-modern bg-blue">
+                        <div class="stat-icon-wrapper icon-personel">
+                            <i class="fa-solid fa-users-gear"></i>
+                        </div>
+                        <div class="stat-text-wrapper">
+                            <p class="stat-label-modern">Personel Damkar</p>
+                            <h4 class="stat-value-modern">156</h4>
+                        </div>
+                    </div>
+                    <div class="stat-card-modern bg-emerald">
+                        <div class="stat-icon-wrapper icon-pos">
+                            <i class="fa-solid fa-building-shield"></i>
+                        </div>
+                        <div class="stat-text-wrapper">
+                            <p class="stat-label-modern">Total Pos</p>
+                            <h4 class="stat-value-modern">12</h4>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Video Pemadam Kebakaran Section -->
+            <section class="video-section" style="margin-bottom: 2rem">
+                <div class="video-header">
+                    <div class="video-title-group">
+                        <div class="video-title-accent"></div>
+                        <h3 class="video-section-title">Video Damkar Terbaru</h3>
+                    </div>
+                    <a href="#" class="btn-view-all">Lihat Semua <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></a>
+                </div>
+                
+                <div class="video-scroll-container">
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <video loop muted playsinline class="video-element" poster="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600"></video>
+                            <div class="video-overlay-ui">
+                                <span class="video-badge"><i class="fa-solid fa-fire"></i> HIGHLIGHT</span>
+                            </div>
+                            <div class="video-play-btn"><i class="fa-solid fa-play" style="margin-left: 3px;"></i></div>
+                        </div>
+                        <div class="video-info">
+                            <h4 class="video-title">Aksi Heroik Penyelamatan Korban Terjebak Api di Ruko</h4>
+                            <p class="video-desc">Tim Satria Damkar berhasil mengevakuasi 3 warga yang terjebak di lantai dua pada insiden kebakaran dini hari tadi.</p>
+                            <div class="video-meta">
+                                <span><i class="fa-regular fa-clock"></i> 2 Jam yang lalu</span>
+                                <div class="video-stats">
+                                    <span class="stat-item"><i class="fa-solid fa-eye"></i> 1.2K</span>
+                                    <span class="stat-item"><i class="fa-solid fa-heart"></i> 345</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <video loop muted playsinline class="video-element" poster="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg"></video>
+                            <div class="video-overlay-ui">
+                                <span class="video-badge" style="background-color: #2563eb;"><i class="fa-solid fa-graduation-cap"></i> EDUKASI</span>
+                            </div>
+                            <div class="video-play-btn"><i class="fa-solid fa-play" style="margin-left: 3px;"></i></div>
+                        </div>
+                        <div class="video-info">
+                            <h4 class="video-title">Tutorial Lengkap Penggunaan APAR (Metode PASS)</h4>
+                            <p class="video-desc">Simak panduan praktis dan cara yang tepat menggunakan Alat Pemadam Api Ringan saat menghadapi percikan api awal.</p>
+                            <div class="video-meta">
+                                <span><i class="fa-regular fa-clock"></i> 1 Hari yang lalu</span>
+                                <div class="video-stats">
+                                    <span class="stat-item"><i class="fa-solid fa-eye"></i> 3.4K</span>
+                                    <span class="stat-item"><i class="fa-solid fa-heart"></i> 892</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <video loop muted playsinline class="video-element" poster="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg"></video>
+                            <div class="video-overlay-ui">
+                                <span class="video-badge" style="background-color: #f59e0b; color: #000;"><i class="fa-solid fa-kit-medical"></i> RESCUE</span>
+                            </div>
+                            <div class="video-play-btn"><i class="fa-solid fa-play" style="margin-left: 3px;"></i></div>
+                        </div>
+                        <div class="video-info">
+                            <h4 class="video-title">Evakuasi Sarang Tawon Vespa Mematikan di Atap Warga</h4>
+                            <p class="video-desc">Proses evakuasi malam hari sarang tawon vespa affinis berukuran raksasa yang membahayakan warga sekitar.</p>
+                            <div class="video-meta">
+                                <span><i class="fa-regular fa-clock"></i> 3 Hari yang lalu</span>
+                                <div class="video-stats">
+                                    <span class="stat-item"><i class="fa-solid fa-eye"></i> 5.1K</span>
+                                    <span class="stat-item"><i class="fa-solid fa-heart"></i> 1.2K</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Informasi & Berita Terbaru Section -->
+            <section class="news-section">
+                <div class="news-header-bar">
+                    <div class="news-title-group">
+                        <div class="news-title-accent"></div>
+                        <h3 class="news-section-title">Informasi Terbaru</h3>
+                    </div>
+
+                    <div class="news-tabs no-scrollbar">
+                        <button onclick="filterNews('all', this)" class="news-tab active">Semua</button>
+                        <button onclick="filterNews('berita', this)" class="news-tab inactive">Berita</button>
+                        <button onclick="filterNews('informasi', this)" class="news-tab inactive">Informasi</button>
+                        <button onclick="filterNews('edukasi', this)" class="news-tab inactive">Edukasi</button>
+                        <button onclick="filterNews('pengumuman', this)" class="news-tab inactive">Pengumuman</button>
+                    </div>
+                </div>
+
+                <div class="news-grid" id="newsGrid">
+                    <div style="text-align: center; padding: 2rem; color: #64748b; width: 100%;">
+                        <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Memuat informasi terbaru...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Infographic Safety Banner -->
+            <section class="safety-banner" style="margin-top: 2rem">
+                <div class="safety-bg-accent"></div>
+
+                <div class="safety-banner-content">
+                    <div class="safety-text-group">
+                        <span class="safety-pill">
+                            <i class="fa-solid fa-lightbulb"></i> Tips Keselamatan Ringkas
+                        </span>
+                        <h3 class="safety-heading">
+                            Infografis Penanggulangan Kebakaran & Kebocoran Gas
+                        </h3>
+                        <p class="safety-subtext">
+                            Pelajari langkah awal penggunaan APAR, evakuasi asap tebal, dan prosedur pencegahan ledakan tabung LPG.
+                        </p>
+                    </div>
+
+                    <button onclick="openInfografisModal()" class="btn-safety-banner">
+                        <span>Lihat Panduan APAR & Safety</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+        </div> <!-- End of Tab Beranda -->
+
+        <!-- ========================================== -->
+        <!-- TAB 2: BERITA & INFORMASI (DETIK/CNN STYLE) -->
+        <!-- ========================================== -->
+        <div id="tab-berita" class="app-page" style="padding: 1.5rem 0rem;">
+            <div class="news-app-header" style="margin: -1.5rem -1rem 1rem -1rem;">
+                <div class="news-app-tabs">
+                    <button class="news-tab-item active" onclick="switchNewsSubTab('terkini', this)">Terkini</button>
+                    <button class="news-tab-item" onclick="switchNewsSubTab('kebakaran', this)">Kebakaran</button>
+                    <button class="news-tab-item" onclick="switchNewsSubTab('rescue', this)">Rescue</button>
+                    <button class="news-tab-item" onclick="switchNewsSubTab('edukasi', this)">Edukasi</button>
+                    <button class="news-tab-item" onclick="switchNewsSubTab('pengumuman', this)">Pengumuman</button>
+                </div>
+            </div>
+            
+            <div class="detik-breaking-bar" style="margin: 0 0 1.25rem 0;">
+                <span class="detik-breaking-tag"><i class="fa-solid fa-bolt"></i> BREAKING</span>
+                <div class="detik-breaking-text">Simulasi Tanggap Bencana Kebakaran Serentak Dimulai Hari Ini</div>
+            </div>
+            
+            <div id="detikHeroContainer"></div>
+
+            <div class="detik-news-feed" id="newsFeedList">
+                <div style="text-align: center; padding: 2rem; color: #64748b;">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                    <p style="margin-top: 0.5rem; font-size: 0.875rem;">Memuat berita terbaru...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: RIWAYAT (BERBASIS PERANGKAT)        -->
+        <!-- ========================================== -->
+        <div id="tab-riwayat" class="app-page" style="padding: 1.5rem 0.25rem 5.5rem;">
+            <div class="section-header" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 class="section-title" style="margin: 0;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color: #dc2626;"></i> Riwayat Pengaduan Anda
+                </h3>
+                <span class="riwayat-device-badge" id="deviceIdBadge">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Perangkat Terkunci
+                </span>
+            </div>
+
+            <p style="font-size: 0.75rem; color: #64748b; margin: 0 0 1.1rem;">
+                Menampilkan laporan dari sheet <b>Pengaduan</b> yang dikirim dari perangkat ini. Klik kartu untuk membuka tiket pengaduan.
+            </p>
+
+            <div id="riwayatListContainer" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                <div style="text-align: center; padding: 2rem; color: #64748b; background: #ffffff; border-radius: 1rem; border: 1px solid #e2e8f0;">
+                    <i class="fa-solid fa-spinner fa-spin fa-lg"></i>
+                    <p style="margin-top: 0.5rem; font-size: 0.8rem;">Memuat riwayat perangkat...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: VIDEO (TIKTOK STYLE FEED)           -->
+        <!-- ========================================== -->
+        <div id="tab-video" class="app-page" style="padding: 1rem 0;">
+            <div class="section-header" style="margin-bottom: 1rem; padding: 0 1.25rem; margin: 0 -15px 10px -15px;">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-fire-flame-curved" style="color: #ef4444;"></i> Damkar TikTok Feed
+                </h3>
+            </div>
+            
+            <div class="tiktok-feed-container">
+                <div class="tiktok-card">
+                    <video loop muted playsinline class="tiktok-video" 
+                           poster="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600"
+                           onclick="toggleTikTokPlay(this)">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-firefighters-in-action-during-a-fire-41533-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="tiktok-overlay-gradient"></div>
+                    <div class="tiktok-top-bar">
+                        <span class="tiktok-badge red">
+                            <i class="fa-solid fa-fire"></i> HIGHLIGHT
+                        </span>
+                        <button class="tiktok-sound-btn" onclick="toggleTikTokSound(this)">
+                            <i class="fa-solid fa-volume-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="tiktok-play-overlay">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <div class="tiktok-actions">
+                        <button class="tiktok-action-btn" onclick="toggleTikTokLike(this)">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-heart"></i></div>
+                            <span class="tiktok-action-count">2.4K</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="showToast('Fitur Komentar dibuka', 'info')">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
+                            <span class="tiktok-action-count">184</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="toggleTikTokBookmark(this)">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-bookmark"></i></div>
+                            <span class="tiktok-action-count">512</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="showToast('Tautan video berhasil disalin!', 'success')">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-share-nodes"></i></div>
+                            <span class="tiktok-action-count">Bagikan</span>
+                        </button>
+                        <div class="tiktok-audio-disc">
+                            <img src="https://png.pngtree.com/thumb_back/fh260/background/20240726/pngtree-the-group-of-firefighters-fighting-a-fire-image_15926651.jpg" alt="Audio Disc">
+                        </div>
+                    </div>
+                    <div class="tiktok-bottom-info">
+                        <div class="tiktok-user-row">
+                            <img src="https://png.pngtree.com/thumb_back/fh260/background/20240726/pngtree-the-group-of-firefighters-fighting-a-fire-image_15926651.jpg" class="tiktok-avatar" alt="Avatar">
+                            <span class="tiktok-username">@satriadamkar_official</span>
+                            <i class="fa-solid fa-circle-check tiktok-badge-verified"></i>
+                        </div>
+                        <p class="tiktok-caption">
+                            Aksi cepat tanggap tim Satria Damkar evakuasi korban kebakaran ruko #DamkarSiaga #Rescue #Pemadam
+                        </p>
+                        <div class="tiktok-music-track">
+                            <i class="fa-solid fa-music"></i>
+                            <marquee behavior="scroll" direction="left" scrollamount="3">Suara Asli - Satria Damkar Indonesia</marquee>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tiktok-card">
+                    <video loop muted playsinline class="tiktok-video" 
+                           poster="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg"
+                           onclick="toggleTikTokPlay(this)">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-firefighter-holding-a-hose-41530-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="tiktok-overlay-gradient"></div>
+                    <div class="tiktok-top-bar">
+                        <span class="tiktok-badge blue">
+                            <i class="fa-solid fa-graduation-cap"></i> EDUKASI
+                        </span>
+                        <button class="tiktok-sound-btn" onclick="toggleTikTokSound(this)">
+                            <i class="fa-solid fa-volume-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="tiktok-play-overlay">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <div class="tiktok-actions">
+                        <button class="tiktok-action-btn" onclick="toggleTikTokLike(this)">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-heart"></i></div>
+                            <span class="tiktok-action-count">4.8K</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="showToast('Fitur Komentar dibuka', 'info')">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
+                            <span class="tiktok-action-count">310</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="toggleTikTokBookmark(this)">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-bookmark"></i></div>
+                            <span class="tiktok-action-count">1.2K</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="showToast('Tautan video berhasil disalin!', 'success')">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-share-nodes"></i></div>
+                            <span class="tiktok-action-count">Bagikan</span>
+                        </button>
+                        <div class="tiktok-audio-disc">
+                            <img src="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg" alt="Audio Disc">
+                        </div>
+                    </div>
+                    <div class="tiktok-bottom-info">
+                        <div class="tiktok-user-row">
+                            <img src="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg" class="tiktok-avatar" alt="Avatar">
+                            <span class="tiktok-username">@edukasi_damkar</span>
+                            <i class="fa-solid fa-circle-check tiktok-badge-verified"></i>
+                        </div>
+                        <p class="tiktok-caption">
+                            Tutorial ringkas cara pakai APAR dengan metode PASS yang benar! Simpan video ini untuk darurat! #EdukasiFire #APAR
+                        </p>
+                        <div class="tiktok-music-track">
+                            <i class="fa-solid fa-music"></i>
+                            <marquee behavior="scroll" direction="left" scrollamount="3">Audio Edukasi Keselamatan - Satria Damkar</marquee>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tiktok-card">
+                    <video loop muted playsinline class="tiktok-video" 
+                           poster="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg"
+                           onclick="toggleTikTokPlay(this)">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-firefighters-working-together-to-extinguish-a-fire-41532-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="tiktok-overlay-gradient"></div>
+                    <div class="tiktok-top-bar">
+                        <span class="tiktok-badge amber">
+                            <i class="fa-solid fa-kit-medical"></i> RESCUE
+                        </span>
+                        <button class="tiktok-sound-btn" onclick="toggleTikTokSound(this)">
+                            <i class="fa-solid fa-volume-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="tiktok-play-overlay">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <div class="tiktok-actions">
+                        <button class="tiktok-action-btn" onclick="toggleTikTokLike(this)">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-heart"></i></div>
+                            <span class="tiktok-action-count">6.1K</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="showToast('Fitur Komentar dibuka', 'info')">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
+                            <span class="tiktok-action-count">420</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="toggleTikTokBookmark(this)">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-bookmark"></i></div>
+                            <span class="tiktok-action-count">890</span>
+                        </button>
+                        <button class="tiktok-action-btn" onclick="showToast('Tautan video berhasil disalin!', 'success')">
+                            <div class="tiktok-icon-circle"><i class="fa-solid fa-share-nodes"></i></div>
+                            <span class="tiktok-action-count">Bagikan</span>
+                        </button>
+                        <div class="tiktok-audio-disc">
+                            <img src="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg" alt="Audio Disc">
+                        </div>
+                    </div>
+                    <div class="tiktok-bottom-info">
+                        <div class="tiktok-user-row">
+                            <img src="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg" class="tiktok-avatar" alt="Avatar">
+                            <span class="tiktok-username">@rescue_team112</span>
+                            <i class="fa-solid fa-circle-check tiktok-badge-verified"></i>
+                        </div>
+                        <p class="tiktok-caption">
+                            Evakuasi sarang tawon vespa malam hari oleh Regu Rescue Sektor Pusat. Hubungi Call Center 112 jika butuh bantuan.
+                        </p>
+                        <div class="tiktok-music-track">
+                            <i class="fa-solid fa-music"></i>
+                            <marquee behavior="scroll" direction="left" scrollamount="3">Audio Operasi Rescue Damkar</marquee>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Floating Bottom Navigation Bar (Tab Controller) -->
+    <nav class="bottom-nav">
+        <button onclick="switchTab('beranda', this)" class="nav-item active" id="nav-btn-beranda">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+        </button>
+        
+        <button onclick="switchTab('berita', this)" class="nav-item" id="nav-btn-berita">
+            <i class="fa-regular fa-newspaper"></i>
+            <span>Berita</span>
+        </button>
+
+        <button onclick="openEmergencyModal()" class="btn-nav-sos">
+            <i class="fa-solid fa-phone"></i>
+        </button>
+
+        <button onclick="switchTab('riwayat', this)" class="nav-item" id="nav-btn-riwayat">
+           <i class="fa-solid fa-clock"></i>
+            <span>Riwayat</span>
+        </button>
+        
+        <button onclick="switchTab('video', this)" class="nav-item" id="nav-btn-video">
+            <i class="fa-solid fa-video"></i>
+            <span>Video</span>
+        </button>
+    </nav>
+
+
+    <!-- ========================================================================= -->
+    <!-- SIDEBAR / DRAWER KANAN: TIKET PENGADUAN (E-TICKET) DARI HALAMAN RIWAYAT   -->
+    <!-- ========================================================================= -->
+    <div id="ticketSidebarModal" class="modal-overlay hidden">
+        <div class="modal-card lg">
+            <!-- Navbar Atas Sidebar Tiket (Model seperti Menu Lapor) -->
+            <div class="ticket-sidebar-navbar">
+                <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
+                    <div style="width:2.35rem; height:2.35rem; border-radius:0.65rem; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:#ffffff; flex-shrink:0;">
+                        <i class="fa-solid fa-ticket"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <h3 style="font-weight:800; font-size:1.02rem; margin:0; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tiket Pengaduan</h3>
+                        <p style="font-size:0.72rem; color:#fecaca; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rincian E-Ticket &bull; Salin &amp; Lacak Langsung</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTicketSidebar()" class="btn-modal-close" aria-label="Tutup" style="position:static; background:rgba(255,255,255,0.2); border:none; color:#ffffff; width:2.15rem; height:2.15rem; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Isi Sidebar Tiket -->
+            <div class="ticket-sidebar-body">
+                <div class="ticket-page-wrapper">
+                    <div class="ticket-card-modern" id="ticketCardContainer">
+                        <div class="ticket-header-banner">
+                            <div class="ticket-success-badge">
+                                <i class="fa-solid fa-ticket"></i>
+                            </div>
+                            <h2 class="ticket-title" id="ticketHeaderTitle">Tiket Pengaduan</h2>
+                            <p class="ticket-subtitle" id="ticketHeaderSubtitle">Bukti pencatatan laporan pada sistem Satria Damkar</p>
+                        </div>
+
+                        <div class="ticket-perforation">
+                            <div class="ticket-dashed-line"></div>
+                        </div>
+
+                        <div class="ticket-id-section">
+                            <span class="ticket-id-label">Kode Tiket Pengaduan (No. ID)</span>
+                            <div class="ticket-id-box">
+                                <span class="ticket-code-text" id="ticketNoIdDisplay">PGD-0001</span>
+                                <button type="button" class="btn-copy-ticket" onclick="copyTicketCode()">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Salin</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ticket-details-body">
+                            <div class="ticket-detail-row">
+                                <span class="ticket-detail-key">Status Laporan</span>
+                                <span class="ticket-status-pill" id="ticketStatusDisplay">
+                                    <span class="beacon-dot" style="background:#d97706;"></span> Pesan Baru
+                                </span>
+                            </div>
+                            <div class="ticket-detail-row">
+                                <span class="ticket-detail-key">Nama Pelapor</span>
+                                <span class="ticket-detail-val" id="ticketNamaDisplay">-</span>
+                            </div>
+                            <div class="ticket-detail-row">
+                                <span class="ticket-detail-key">Kategori Kejadian</span>
+                                <span class="ticket-detail-val" id="ticketKategoriDisplay" style="color: #dc2626;">-</span>
+                            </div>
+                            <div class="ticket-detail-row">
+                                <span class="ticket-detail-key">Lokasi Kejadian</span>
+                                <span class="ticket-detail-val" id="ticketAlamatDisplay">-</span>
+                            </div>
+                            <div class="ticket-detail-row">
+                                <span class="ticket-detail-key">Deskripsi</span>
+                                <span class="ticket-detail-val" id="ticketDeskripsiDisplay" style="font-weight: 600; color: #334155;">-</span>
+                            </div>
+                            <div class="ticket-detail-row">
+                                <span class="ticket-detail-key">Waktu Lapor</span>
+                                <span class="ticket-detail-val" id="ticketWaktuDisplay">-</span>
+                            </div>
+
+                            <div class="ticket-barcode-visual">
+                                <div class="barcode-bars"></div>
+                                <span style="font-size: 10px; color: #94a3b8; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.15em;">SATRIA DAMKAR E-TICKET SYSTEM</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-actions-group">
+                            <button type="button" class="btn-ticket-primary" onclick="backToRiwayatFromTicket()">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span>Kembali ke Riwayat</span>
+                            </button>
+                            <button type="button" class="btn-ticket-secondary" onclick="backToHomeFromTicket()">
+                                <i class="fa-solid fa-house"></i>
+                                <span>Kembali ke Beranda</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- SIDEBAR / DRAWER KANAN: MENU INFORMASI (CEK KODE TIKET & TAHAPAN PROGRESS) -->
+    <!-- ========================================================================= -->
+    <div id="trackingSidebarModal" class="modal-overlay hidden">
+        <div class="modal-card lg">
+            <!-- Navbar Atas Sidebar -->
+            <div class="tracking-sidebar-navbar">
+                <div style="display:flex; align-items:center; gap:0.7rem; min-width:0;">
+                    <div style="width:2.35rem; height:2.35rem; border-radius:0.65rem; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:#ffffff; flex-shrink:0;">
+                        <i class="fa-solid fa-magnifying-glass-location"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <h3 style="font-weight:800; font-size:1.02rem; margin:0; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Informasi & Cek Kode Tiket</h3>
+                        <p style="font-size:0.72rem; color:#fecaca; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tahapan Progress Penanganan &bull; Rekap Data</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTrackingTicketSidebar()" class="btn-modal-close" aria-label="Tutup" style="position:static; background:rgba(255,255,255,0.2); border:none; color:#ffffff; width:2.15rem; height:2.15rem; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Isi Sidebar -->
+            <div class="tracking-sidebar-body">
+                <div class="tracking-hero-card">
+                    <div style="display:flex; align-items:center; gap:0.65rem; position:relative; z-index:2;">
+                        <div style="width:2.45rem; height:2.45rem; border-radius:0.8rem; background:rgba(239,68,68,0.22); border:1px solid rgba(248,113,113,0.4); display:flex; align-items:center; justify-content:center; font-size:1.05rem; color:#fca5a5;">
+                            <i class="fa-solid fa-route"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin:0; font-size:1.02rem; font-weight:800;">Lacak Tahapan Progress</h4>
+                            <p style="margin:0.12rem 0 0; font-size:0.72rem; color:#cbd5e1;">Pengaduan (Kol. A) &rarr; Laporan Warga (Kol. L &amp; A) &rarr; Rekap Data (Kol. A)</p>
+                        </div>
+                    </div>
+
+                    <form class="tracking-search-form" onsubmit="handleTrackingSubmit(event)">
+                        <input
+                            type="text"
+                            id="trackingTicketInput"
+                            class="tracking-code-input"
+                            placeholder="Kode Tiket / No.ID (cth: PGD-0012)"
+                            required
+                        >
+                        <button type="submit" id="btnTrackTicket" class="tracking-submit-btn">
+                            <i class="fa-solid fa-radar"></i>
+                            <span>Lacak</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div id="trackingResultContainer">
+                    <div class="tracking-section-card" style="text-align:center; color:#64748b; padding:1.85rem 1.15rem;">
+                        <i class="fa-solid fa-ticket-simple fa-2x" style="color:#dc2626; margin-bottom:0.6rem;"></i>
+                        <p style="font-weight:800; color:#0f172a; font-size:0.88rem; margin:0 0 0.25rem;">Masukkan Kode Tiket Pengaduan</p>
+                        <p style="font-size:0.74rem; margin:0;">Cek status tahapan progress dari masuk laporan hingga ditutup beserta foto & titik koordinat GPS.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal 1: SOS Emergency Call 112 -->
+    <div id="emergencyModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header-emergency">
+                <button onclick="closeModal('emergencyModal')" class="btn-modal-close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="emergency-icon-circle">
+                    <i class="fa-solid fa-phone-volume" style="font-size: 1.875rem;"></i>
+                </div>
+                <h3 class="modal-title-lg">Panggilan Darurat 112</h3>
+                <p class="modal-subtitle-red">Layanan Bebas Pulsa & Bebas Tarif 24 Jam Nonstop</p>
+            </div>
+
+            <div class="emergency-options-list">
+                <a href="tel:112" class="emergency-option-item red">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="opt-icon-box red">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div>
+                            <p style="font-size: 0.875rem; font-weight: 800;">Darurat Kebakaran</p>
+                            <p style="font-size: 11px; color: #b91c1c; font-weight: 400;">Gedung, Rumah, Lahan, Pabrik</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-phone" style="color: #dc2626;"></i>
+                </a>
+
+                <a href="tel:112" class="emergency-option-item blue">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="opt-icon-box blue">
+                            <i class="fa-solid fa-hand-holding-hand"></i>
+                        </div>
+                        <div>
+                            <p style="font-size: 0.875rem; font-weight: 800;">Penyelamatan & Rescue</p>
+                            <p style="font-size: 11px; color: #1d4ed8; font-weight: 400;">Tawon, Ular, Banjir, Terjebak</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-phone" style="color: #2563eb;"></i>
+                </a>
+
+                <a href="tel:112" class="emergency-option-item amber">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="opt-icon-box amber">
+                            <i class="fa-solid fa-kit-medical"></i>
+                        </div>
+                        <div>
+                            <p style="font-size: 0.875rem; font-weight: 800;">Medis Darurat</p>
+                            <p style="font-size: 11px; color: #92400e; font-weight: 400;">Pertolongan Pertama Bencana</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-phone" style="color: #d97706;"></i>
+                </a>
+            </div>
+
+            <div class="modal-footer-info">
+                <p>
+                    <i class="fa-solid fa-circle-info" style="color: #f59e0b;"></i> Menyampaikan laporan palsu dapat dikenakan sanksi pidana.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Form Lapor Kejadian (Sidebar / Drawer Style + Sticky Submit Button) -->
+    <div id="reportModal" class="modal-overlay hidden">
+        <div class="modal-card lg" style="display: flex; flex-direction: column; height: 100vh;">
+            
+            <div class="modal-header-dark" style="background: linear-gradient(135deg, #b91c1c, #7f1d1d); padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; background-color: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white;">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-weight: 800; font-size: 1.125rem; margin:0; color: white;" id="reportModalTitle">Form Lapor Kejadian</h3>
+                        <p style="font-size: 0.75rem; color: #fca5a5; margin:0;">Respon Cepat Pasukan Pemadam</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('reportModal')" class="btn-modal-close" style="position: static; background: rgba(255,255,255,0.2); border: none; color: white; width: 2rem; height: 2rem; border-radius: 50%; cursor: pointer;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="emergencyReportForm" onsubmit="submitEmergencyReport(event)" style="display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; background-color: #ffffff;">
+                
+                <div class="form-body" style="padding: 1.5rem; overflow-y: auto; flex-grow: 1;">
+                    <div class="form-row-grid">
+                        <div class="modern-group">
+                            <input type="text" id="laporNama" class="form-input-modern" placeholder=" " required>
+                            <label class="floating-label">Nama Pelapor</label>
+                        </div>
+                        <div class="modern-group">
+                            <input type="tel" id="laporHp" class="form-input-modern" placeholder=" " required>
+                            <label class="floating-label">No. HP (WhatsApp)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="modern-group">
+                        <textarea id="laporAlamat" class="form-input-modern" rows="2" placeholder=" " required style="padding-top: 1.25rem; resize: none;"></textarea>
+                        <label class="floating-label">Alamat Lengkap Kejadian</label>
+                    </div>
+                    
+                    <div class="modern-group">
+                        <div class="input-group" style="display: flex; gap: 0.5rem;">
+                            <div style="position: relative; flex-grow: 1;">
+                                <input type="text" id="locationInput" class="form-input-modern form-input-mono" placeholder=" " readonly required>
+                                <label class="floating-label">Lokasi Kejadian (GPS)</label>
+                            </div>
+                            <button type="button" onclick="getRealtimeGPS()" class="btn-gps-grab" style="border-radius: 0.75rem; white-space: nowrap; padding: 0 1rem; background: #2563eb; color: white; border: none; font-weight: 700; cursor: pointer;">
+                                <i class="fa-solid fa-location-crosshairs"></i> Get GPS
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="modern-group" style="margin-bottom: 1.25rem;">
+                        <label style="font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Kategori Kejadian</label>
+                        
+                        <select id="reportCategory" style="display: none;" required>
+                            <option value="" disabled selected></option>
+                        </select>
+                        
+                        <div class="custom-select-wrapper" id="customSelectWrapper">
+                            <div class="custom-select-trigger" onclick="toggleCustomSelect()">
+                                <div class="custom-select-value" id="customSelectValue">
+                                    <i class="fa-solid fa-spinner fa-spin"></i>
+                                    <span>Memuat kategori...</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-down custom-select-arrow"></i>
+                            </div>
+                            <div class="custom-options-container" id="customOptionsContainer"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="modern-group hidden-smooth" id="kategoriLainnyaGroup">
+                        <input type="text" id="kategoriLainnya" class="form-input-modern" placeholder=" ">
+                        <label class="floating-label">Tuliskan Kategori Lainnya...</label>
+                    </div>
+
+                    <div class="modern-group">
+                        <textarea id="laporDeskripsi" class="form-input-modern" rows="3" placeholder=" " required style="padding-top: 1.25rem; resize: vertical;"></textarea>
+                        <label class="floating-label">Deskripsi / Kronologi Kejadian</label>
+                    </div>
+                    
+                    <div class="modern-group" style="margin-bottom: 0.5rem;">
+                        <label style="font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Upload Foto Bukti</label>
+                        <div class="dropzone-modern" onclick="document.getElementById('photoInput').click()">
+                            <input type="file" id="photoInput" class="hidden" accept="image/*" onchange="handlePhotoPreview(this)">
+                            <div id="photoPreviewArea" style="display: flex; flex-direction: column; gap: 0.5rem; align-items: center;">
+                                <i class="fa-solid fa-camera-retro" style="font-size: 2rem; color: #94a3b8;"></i>
+                                <p style="font-size: 0.8rem; color: #475569; font-weight: 600; margin:0;">Klik untuk Ambil Foto / Upload</p>
+                                <p style="font-size: 10px; color: #94a3b8; margin:0;">Realtime Bukti Kejadian</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-sticky-footer">
+                    <button type="submit" id="btnSubmitReport" class="btn-submit-report-modern">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>KIRIM LAPORAN SEKARANG</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Status Siaga & Armada Live Tracking -->
+    <div id="siagaModal" class="modal-overlay hidden">
+        <div class="modal-card lg">
+            <div class="modal-header-emerald">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-shield-halved" style="font-size: 1.5rem;"></i>
+                    <h3 style="font-weight: 800; font-size: 1.125rem;">Status Kesiapsiagaan Wilayah</h3>
+                </div>
+                <button onclick="closeModal('siagaModal')" class="btn-modal-close" style="position: static;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 1rem; padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 3rem; height: 3rem; background-color: #10b981; color: #ffffff; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;" class="animate-pulse">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: 800; color: #022c22; font-size: 1rem;">STATUS: HIJAU (NORMAL SIAGA)</h4>
+                        <p style="font-size: 0.75rem; color: #065f46;">Seluruh pos sektor dalam posisi optimal siaga penuh 24 jam.</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <h5 style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Pos Sektor Terdekat</h5>
+                    <div style="background-color: #f8fafc; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <p style="font-weight: 700; color: #1e293b; font-size: 0.875rem;">Pos Sektor Pusat / Sektor I</p>
+                            <p style="font-size: 0.75rem; color: #64748b;"><i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> Jln. Pemuda No. 12 (1.2 Km)</p>
+                        </div>
+                        <span style="padding: 0.25rem 0.625rem; background-color: #d1fae5; color: #065f46; font-weight: 700; font-size: 0.75rem; border-radius: 0.5rem;">8 Armada</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Infografis & Panduan Safety -->
+    <div id="infografisModal" class="modal-overlay hidden">
+        <div class="modal-card xl">
+            <div class="modal-header-dark">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-book-open" style="color: #fbbf24;"></i>
+                    <h3 style="font-weight: 800; font-size: 1.125rem;">Panduan & Infografis Keselamatan</h3>
+                </div>
+                <button onclick="closeModal('infografisModal')" class="btn-modal-close" style="position: static;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div style="padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <h4 style="font-weight: 800; color: #0f172a; font-size: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="width: 1.5rem; height: 1.5rem; background-color: #dc2626; color: #ffffff; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">1</span>
+                        Cara Menggunakan APAR (Rumus PASS)
+                    </h4>
+                    <div class="apar-grid">
+                        <div class="apar-box">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #dc2626; margin-bottom: 0.25rem;">P</div>
+                            <p style="font-size: 0.75rem; font-weight: 700; color: #1e293b;">PULL (Tarik)</p>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 0.25rem;">Tarik segel pengaman APAR</p>
+                        </div>
+                        <div class="apar-box">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #dc2626; margin-bottom: 0.25rem;">A</div>
+                            <p style="font-size: 0.75rem; font-weight: 700; color: #1e293b;">AIM (Arahkan)</p>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 0.25rem;">Arahkan selang ke pangkal api</p>
+                        </div>
+                        <div class="apar-box">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #dc2626; margin-bottom: 0.25rem;">S</div>
+                            <p style="font-size: 0.75rem; font-weight: 700; color: #1e293b;">SQUEEZE (Tekan)</p>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 0.25rem;">Tekan tuas pemicu APAR</p>
+                        </div>
+                        <div class="apar-box">
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #dc2626; margin-bottom: 0.25rem;">S</div>
+                            <p style="font-size: 0.75rem; font-weight: 700; color: #1e293b;">SWEEP (Sapukan)</p>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 0.25rem;">Sapukan dari sisi ke sisi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <h4 style="font-weight: 800; color: #0f172a; font-size: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="width: 1.5rem; height: 1.5rem; background-color: #f59e0b; color: #020617; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">2</span>
+                        Penanganan Kebocoran Gas LPG
+                    </h4>
+                    <ul style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.75rem; color: #334155; list-style: none;">
+                        <li style="display: flex; align-items: flex-start; gap: 0.5rem; background-color: #fffbeb; padding: 0.625rem; border-radius: 0.75rem; border: 1px solid #fef3c7;">
+                            <i class="fa-solid fa-circle-check" style="color: #d97706; margin-top: 0.125rem;"></i>
+                            <span><b>JANGAN</b> menyalakan api, lampu, atau kontak listrik apapun. Memicu percikan kecil bisa berakibat ledakan.</span>
+                        </li>
+                        <li style="display: flex; align-items: flex-start; gap: 0.5rem; background-color: #fffbeb; padding: 0.625rem; border-radius: 0.75rem; border: 1px solid #fef3c7;">
+                            <i class="fa-solid fa-circle-check" style="color: #d97706; margin-top: 0.125rem;"></i>
+                            <span>Buka semua pintu dan jendela secara perlahan agar sirkulasi gas beracun keluar ke udara bebas.</span>
+                        </li>
+                        <li style="display: flex; align-items: flex-start; gap: 0.5rem; background-color: #fffbeb; padding: 0.625rem; border-radius: 0.75rem; border: 1px solid #fef3c7;">
+                            <i class="fa-solid fa-circle-check" style="color: #d97706; margin-top: 0.125rem;"></i>
+                            <span>Cabut regulator dari tabung gas dengan hati-hati. Bawa tabung gas ke ruang terbuka (luar rumah).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Modal 5: News Detail Reader (Sidebar Style) -->
+<div id="newsDetailModal" class="modal-overlay hidden">
+    <div class="modal-card lg">
+        <button type="button" onclick="closeModal('newsDetailModal')" aria-label="Tutup" style="position: fixed; top: 1rem; right: 1rem; z-index: 30; background-color: rgba(15, 23, 42, 0.65); color: #ffffff; border: none; width: 2.25rem; height: 2.25rem; border-radius: 9999px; backdrop-filter: blur(4px); cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        
+        <div class="news-reader-hero">
+            <img id="newsDetailImg" src="" alt="News Image" style="width: 100%; height: 100%; object-fit: cover; display: block; margin: 0;">
+            <div style="position: absolute; inset: 0; background: linear-gradient(to top, #0f172a, transparent);"></div>
+        </div>
+        
+        <div style="padding: 1.5rem 1.5rem 1rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; background-color: #ffffff; flex-grow: 1;">
+            <div>
+                <span id="newsDetailBadge" class="news-category-badge" style="position: static; display: inline-block; margin-bottom: 0.75rem;">Kategori</span>
+                <h2 id="newsDetailTitle" style="font-size: 1.25rem; font-weight: 800; color: #0f172a; line-height: 1.3;">Judul Berita</h2>
+                <p style="font-size: 11px; color: #64748b; margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span><i class="fa-regular fa-calendar"></i> <span id="newsDetailDate">Tgl Berita</span></span>
+                    &bull; <span><i class="fa-solid fa-user-pen"></i> <span id="newsDetailAuthor">Humas Damkar</span></span>
+                </p>
+            </div>
+            
+            <div id="newsDetailContent" style="font-size: 0.875rem; color: #334155; line-height: 1.6; display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+            </div>
+        </div>
+        
+        <div class="news-share-sticky-wrap">
+            <button type="button" id="btnShareNewsFloating" onclick="shareCurrentNewsDetail()" class="btn-news-share-floating" aria-label="Bagikan Berita" title="Bagikan Berita">
+                <i class="fa-solid fa-share-nodes"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        const GAS_NEWS_URL = "https://script.google.com/macros/s/AKfycbxh90VjKCuQb3fk-gHyHscm7TK3P9_CifGQtpDIWj9zj21GrFS8rGwp76TIKKDAmSJgxA/exec";
+
+        // ==========================================
+        // IDENTITAS & KUNCI DATA PER PERANGKAT
+        // ==========================================
+        const DEVICE_ID_STORAGE_KEY = "satria_damkar_device_id_v1";
+
+        function getDeviceId() {
+            let devId = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+            if (!devId) {
+                const randPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+                const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+                devId = `DEV-${timePart}${randPart}`;
+                localStorage.setItem(DEVICE_ID_STORAGE_KEY, devId);
+            }
+            return devId;
+        }
+
+        function getDeviceTicketsKey() {
+            return `satria_tickets_${getDeviceId()}`;
+        }
+
+        function getSavedDeviceTickets() {
+            try {
+                const raw = localStorage.getItem(getDeviceTicketsKey());
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveDeviceTicketRecord(ticketObj) {
+            const list = getSavedDeviceTickets();
+            const filtered = list.filter(item => item.noId !== ticketObj.noId);
+            filtered.unshift(ticketObj);
+            localStorage.setItem(getDeviceTicketsKey(), JSON.stringify(filtered));
+        }
+
+        let riwayatCacheById = {};
+
+        function updateDeviceBadgeUI() {
+            const badge = document.getElementById("deviceIdBadge");
+            if (badge) {
+                const shortId = getDeviceId().slice(-6);
+                badge.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i> ID: ${shortId}`;
+            }
+        }
+
+        function renderRiwayatListCards(items) {
+            const container = document.getElementById("riwayatListContainer");
+            if (!container) return;
+
+            riwayatCacheById = {};
+
+            if (!Array.isArray(items) || items.length === 0) {
+                container.innerHTML = `
+                    <div style="background:#ffffff; border:1px dashed #cbd5e1; border-radius:1.25rem; padding:2rem 1.25rem; text-align:center; color:#64748b;">
+                        <i class="fa-solid fa-folder-open fa-2x" style="color:#94a3b8; margin-bottom:0.65rem;"></i>
+                        <p style="font-weight:700; font-size:0.88rem; color:#334155; margin:0 0 0.25rem;">Belum Ada Riwayat di Perangkat Ini</p>
+                        <p style="font-size:0.75rem; margin:0;">Laporan yang Anda kirim dari perangkat ini akan muncul di sini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = "";
+            items.forEach((item, idx) => {
+                if (!item || !item.noId) return;
+                riwayatCacheById[item.noId] = item;
+
+                const statusText = item.status || "Pesan Baru";
+                const cardHtml = `
+                    <div class="riwayat-card-item" style="animation-delay: ${idx * 0.05}s;" onclick="openTicketFromRiwayat('${escapeHtmlAttr(item.noId)}')">
+                        <div class="riwayat-card-top">
+                            <span class="riwayat-ticket-chip"><i class="fa-solid fa-ticket"></i> ${escapeHtmlText(item.noId)}</span>
+                            <span class="riwayat-status-tag">${escapeHtmlText(statusText)}</span>
+                        </div>
+                        <h4 class="riwayat-card-title">${escapeHtmlText(item.kategori || "Laporan Kejadian")}</h4>
+                        <p class="riwayat-card-address"><i class="fa-solid fa-location-dot" style="color:#dc2626; margin-right:0.25rem;"></i> ${escapeHtmlText(item.alamat || "-")}</p>
+                        <div class="riwayat-card-footer">
+                            <span><i class="fa-regular fa-clock"></i> ${escapeHtmlText(item.tanggal || "Baru saja")}</span>
+                            <span class="riwayat-open-ticket-hint">Lihat Tiket <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i></span>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML("beforeend", cardHtml);
+            });
+        }
+
+        async function loadRiwayatPerangkatRealtime() {
+            updateDeviceBadgeUI();
+            const localItems = getSavedDeviceTickets();
+            renderRiwayatListCards(localItems);
+
+            if (localItems.length === 0) return;
+
+            const noIdsCsv = localItems.map(t => t.noId).filter(Boolean).join(",");
+            try {
+                const url = `${GAS_NEWS_URL}?action=getRiwayatPerangkat&deviceId=${encodeURIComponent(getDeviceId())}&noIds=${encodeURIComponent(noIdsCsv)}`;
+                const res = await fetch(url);
+                const result = await res.json();
+
+                if (result.status === "success" && Array.isArray(result.data) && result.data.length > 0) {
+                    const sheetMap = {};
+                    result.data.forEach(row => {
+                        if (row.noId) sheetMap[row.noId] = row;
+                    });
+
+                    const merged = localItems.map(loc => {
+                        const remote = sheetMap[loc.noId] || {};
+                        return {
+                            noId: loc.noId,
+                            nama: remote.nama || loc.nama || "-",
+                            alamat: remote.alamat || loc.alamat || "-",
+                            hp: remote.hp || loc.hp || "-",
+                            kategori: remote.kategori || loc.kategori || "-",
+                            deskripsi: remote.deskripsi || loc.deskripsi || "-",
+                            status: remote.status || loc.status || "Pesan Baru",
+                            tanggal: remote.tanggal || loc.tanggal || "-",
+                            gps: remote.gps || loc.gps || "-",
+                            foto: remote.foto || loc.foto || ""
+                        };
+                    });
+
+                    localStorage.setItem(getDeviceTicketsKey(), JSON.stringify(merged));
+                    renderRiwayatListCards(merged);
+                }
+            } catch (err) {
+                console.warn("Sinkronisasi riwayat sheet menggunakan cache lokal perangkat:", err);
+            }
+        }
+
+        function escapeHtmlText(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeHtmlAttr(str) {
+            return String(str ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        }
+
+        // ==========================================
+        // SIDEBAR TIKET PENGADUAN & SALIN -> LACAK
+        // ==========================================
+        function openTicketSidebar(ticketData, isNewlyCreated = false) {
+            document.getElementById('ticketNoIdDisplay').innerText = ticketData.noId || 'PGD-0001';
+            document.getElementById('ticketNamaDisplay').innerText = ticketData.nama || '-';
+            document.getElementById('ticketKategoriDisplay').innerText = ticketData.kategori || '-';
+            document.getElementById('ticketAlamatDisplay').innerText = ticketData.alamat || '-';
+            document.getElementById('ticketDeskripsiDisplay').innerText = ticketData.deskripsi || '-';
+            document.getElementById('ticketWaktuDisplay').innerText = ticketData.tanggal || ticketData.waktu || '-';
+
+            const statusEl = document.getElementById('ticketStatusDisplay');
+            if (statusEl) {
+                const stText = ticketData.status || 'Pesan Baru';
+                statusEl.innerHTML = `<span class="beacon-dot" style="background:#d97706;"></span> ${escapeHtmlText(stText)}`;
+            }
+
+            const titleEl = document.getElementById('ticketHeaderTitle');
+            const subEl = document.getElementById('ticketHeaderSubtitle');
+            if (titleEl && subEl) {
+                if (isNewlyCreated) {
+                    titleEl.innerText = "Laporan Berhasil Terkirim!";
+                    subEl.innerText = "Simpan nomor tiket di bawah untuk memantau tindak lanjut petugas";
+                } else {
+                    titleEl.innerText = "Tiket Pengaduan";
+                    subEl.innerText = "Rincian data laporan tersimpan pada sistem Satria Damkar";
+                }
+            }
+
+            const cardEl = document.getElementById('ticketCardContainer');
+            if (cardEl) {
+                cardEl.style.animation = 'none';
+                void cardEl.offsetWidth;
+                cardEl.style.animation = 'ticketPopIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+            }
+
+            document.body.classList.add('hide-bottom-nav');
+            openModal('ticketSidebarModal');
+        }
+
+        function closeTicketSidebar() {
+            closeModal('ticketSidebarModal');
+            const trackingOpen = document.getElementById('trackingSidebarModal') &&
+                !document.getElementById('trackingSidebarModal').classList.contains('hidden');
+            if (!trackingOpen) {
+                document.body.classList.remove('hide-bottom-nav');
+            }
+        }
+
+        function openTicketFromRiwayat(noId) {
+            const item = riwayatCacheById[noId] || getSavedDeviceTickets().find(t => t.noId === noId);
+            if (!item) {
+                showToast("Data tiket tidak ditemukan.", "error");
+                return;
+            }
+            openTicketSidebar(item, false);
+        }
+
+        async function copyTextToClipboardReliable(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (e) {
+                    // lanjut ke fallback textarea
+                }
+            }
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.top = "-9999px";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, text.length);
+                const ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                return Boolean(ok);
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function copyTicketCode() {
+            const codeEl = document.getElementById('ticketNoIdDisplay');
+            const code = codeEl ? codeEl.innerText.trim() : '';
+            if (!code) return;
+
+            const copied = await copyTextToClipboardReliable(code);
+            if (copied) {
+                showToast('Kode tiket ' + code + ' tersalin & dibuka di Lacak!', 'success');
+            } else {
+                showToast('Kode tiket ' + code + ' dimuat ke form Lacak.', 'info');
+            }
+
+            closeTicketSidebar();
+            openTrackingTicketSidebar(code, true);
+        }
+
+        function backToRiwayatFromTicket() {
+            closeTicketSidebar();
+            const riwayatBtn = document.getElementById('nav-btn-riwayat');
+            switchTab('riwayat', riwayatBtn);
+        }
+
+        function backToHomeFromTicket() {
+            closeTicketSidebar();
+            const homeBtn = document.getElementById('nav-btn-beranda');
+            switchTab('beranda', homeBtn);
+        }
+
+        // ==========================================
+        // SIDEBAR CEK KODE TIKET & TAHAPAN PROGRESS
+        // ==========================================
+        let trackingMapInstance = null;
+let trackingPollTimer = null;
+let activeTrackingCode = "";
+let lastTrackingFingerprint = "";
+let lastRenderedCoordsKey = "";
+
+const TRACKING_POLL_INTERVAL_MS = 5000; // Cek perubahan sheet Rekap Data setiap 5 detik
+
+function stopTrackingPolling() {
+    if (trackingPollTimer) {
+        clearInterval(trackingPollTimer);
+        trackingPollTimer = null;
+    }
+}
+
+function startTrackingPolling(kodeTiket) {
+    stopTrackingPolling();
+    activeTrackingCode = String(kodeTiket || "").trim();
+    if (!activeTrackingCode) return;
+    
+    trackingPollTimer = setInterval(() => {
+        const modal = document.getElementById("trackingSidebarModal");
+        if (!modal || modal.classList.contains("hidden") || document.hidden) {
+            return;
+        }
+        fetchTrackingTicket(activeTrackingCode, { silent: true });
+    }, TRACKING_POLL_INTERVAL_MS);
+}
+
+        function openTrackingTicketSidebar(prefillCode = "", autoTrack = false) {
+    document.body.classList.add("hide-bottom-nav");
+    openModal("trackingSidebarModal");
+    const input = document.getElementById("trackingTicketInput");
+    if (input && prefillCode) {
+        input.value = prefillCode;
+        if (autoTrack) {
+            fetchTrackingTicket(prefillCode, { silent: false });
+        } else {
+            setTimeout(() => input.focus(), 200);
+        }
+    } else if (input) {
+        if (activeTrackingCode && !input.value.trim()) {
+            input.value = activeTrackingCode;
+        }
+        setTimeout(() => input.focus(), 200);
+    }
+    
+    if (activeTrackingCode) {
+        startTrackingPolling(activeTrackingCode);
+    }
+    
+    if (trackingMapInstance) {
+        setTimeout(() => trackingMapInstance.invalidateSize(), 250);
+    }
+}
+
+        function closeTrackingTicketSidebar() {
+    stopTrackingPolling();
+    lastTrackingFingerprint = "";
+    lastRenderedCoordsKey = "";
+    closeModal("trackingSidebarModal");
+    const ticketOpen = document.getElementById('ticketSidebarModal') &&
+        !document.getElementById('ticketSidebarModal').classList.contains('hidden');
+    if (!ticketOpen) {
+        document.body.classList.remove("hide-bottom-nav");
+    }
+}
+
+        function handleTrackingSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('trackingTicketInput');
+    const code = input ? input.value.trim() : "";
+    if (!code) {
+        showToast('Silakan masukkan kode tiket pengaduan.', 'error');
+        return;
+    }
+    activeTrackingCode = code;
+    lastTrackingFingerprint = "";
+    fetchTrackingTicket(code, { silent: false });
+    startTrackingPolling(code);
+}
+
+function buildTrackingFingerprint(status, dataOrMsg) {
+    return JSON.stringify({ status, dataOrMsg });
+}
+
+    async function fetchTrackingTicket(kodeTiket, options = { silent: false }) {
+    const silent = Boolean(options && options.silent);
+    const btn = document.getElementById('btnTrackTicket');
+    const container = document.getElementById('trackingResultContainer');
+    const oriBtn = btn ? btn.innerHTML : "";
+    
+    if (!silent && btn) {
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Melacak...</span>';
+        btn.disabled = true;
+        
+        container.innerHTML = `
+                    <div class="tracking-section-card" style="text-align:center; padding:1.85rem 1.15rem; color:#64748b;">
+                        <i class="fa-solid fa-circle-notch fa-spin fa-2x" style="color:#dc2626; margin-bottom:0.65rem;"></i>
+                        <p style="font-weight:700; color:#1e293b; font-size:0.84rem; margin:0;">Menghubungkan kode tiket <b>${escapeHtmlText(kodeTiket)}</b> ke tahapan progress...</p>
+                    </div>
+                `;
+    }
+    
+    try {
+        const url = `${GAS_NEWS_URL}?action=getTrackingTiket&kodeTiket=${encodeURIComponent(kodeTiket)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const result = await res.json();
+        
+        // Abaikan jika user sudah mengganti kode tiket lain selama request berjalan
+        if (activeTrackingCode && kodeTiket.trim().toUpperCase() !== activeTrackingCode.trim().toUpperCase()) {
+            return;
+        }
+        
+        if (result.status === "success" && result.data) {
+            const fp = buildTrackingFingerprint("success", result.data);
+            const isFirstOrChanged = fp !== lastTrackingFingerprint;
+            lastTrackingFingerprint = fp;
+            
+            if (isFirstOrChanged) {
+                renderTrackingProgressView(kodeTiket, result.data);
+                if (!silent) {
+                    showToast('Data tahapan progress berhasil ditemukan!', 'success');
+                } else {
+                    showToast('Progress tiket ' + kodeTiket + ' diperbarui realtime!', 'info');
+                }
+            }
+        } else if (result.status === "belum_diproses" || result.status === "not_found") {
+            const msgText = result.message || "Laporan belum DiProses";
+            const fp = buildTrackingFingerprint(result.status, msgText);
+            if (fp !== lastTrackingFingerprint) {
+                lastTrackingFingerprint = fp;
+                lastRenderedCoordsKey = "";
+                if (trackingMapInstance) {
+                    trackingMapInstance.remove();
+                    trackingMapInstance = null;
+                }
+                container.innerHTML = `
+                            <div class="tracking-section-card" style="text-align:center; padding:1.85rem 1.15rem; border-color:#fde68a; background:#fffbeb;">
+                                <i class="fa-solid fa-hourglass-half fa-2x" style="color:#d97706; margin-bottom:0.65rem;"></i>
+                                <div style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:0.35rem;">${escapeHtmlText(kodeTiket)}</div>
+                                <p style="font-weight:800; color:#b45309; font-size:0.95rem; margin:0 0 0.25rem;">${escapeHtmlText(msgText)}</p>
+                                <p style="font-size:0.74rem; color:#78350f; margin:0;">No.ID belum tercatat pada kolom L sheet Laporan Warga.</p>
+                            </div>
+                        `;
+                if (!silent) showToast(msgText, 'info');
+            }
+        } else {
+            const errText = result.message || 'Periksa kembali kode tiket yang dimasukkan.';
+            const fp = buildTrackingFingerprint("error", errText);
+            if (fp !== lastTrackingFingerprint) {
+                lastTrackingFingerprint = fp;
+                container.innerHTML = `
+                            <div class="tracking-section-card" style="text-align:center; padding:1.85rem 1.15rem; border-color:#fecaca; background:#fff5f5;">
+                                <i class="fa-solid fa-circle-exclamation fa-2x" style="color:#dc2626; margin-bottom:0.65rem;"></i>
+                                <p style="font-weight:800; color:#991b1b; font-size:0.88rem; margin:0 0 0.25rem;">Gagal Memeriksa Tiket</p>
+                                <p style="font-size:0.76rem; color:#7f1d1d; margin:0;">${escapeHtmlText(errText)}</p>
+                            </div>
+                        `;
+                if (!silent) showToast(errText, 'error');
+            }
+        }
+    } catch (err) {
+        console.error(err);
+        if (!silent) {
+            container.innerHTML = `
+                        <div class="tracking-section-card" style="text-align:center; padding:1.85rem 1.15rem; border-color:#fecaca;">
+                            <i class="fa-solid fa-wifi fa-2x" style="color:#dc2626; margin-bottom:0.65rem;"></i>
+                            <p style="font-weight:800; color:#0f172a; font-size:0.86rem; margin:0 0 0.25rem;">Gagal Menghubungkan ke Server</p>
+                            <p style="font-size:0.74rem; color:#64748b; margin:0;">Silakan coba beberapa saat lagi.</p>
+                        </div>
+                    `;
+            showToast('Terjadi kesalahan jaringan saat melacak tiket.', 'error');
+        }
+    } finally {
+        if (!silent && btn) {
+            btn.innerHTML = oriBtn;
+            btn.disabled = false;
+        }
+    }
+}
+
+        function parseCoordinatesFromGps(gpsRaw) {
+            if (!gpsRaw) return null;
+            const matches = String(gpsRaw).match(/-?\d+(?:\.\d+)?/g);
+            if (!matches || matches.length < 2) return null;
+            const lat = parseFloat(matches[0]);
+            const lng = parseFloat(matches[1]);
+            if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                return null;
+            }
+            return { lat, lng };
+        }
+
+        function normalizeDriveImageUrl(rawUrl) {
+    if (!rawUrl) return "";
+    const str = String(rawUrl).trim();
+    if (!str) return "";
+    
+    const lh3Match = str.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    if (lh3Match && lh3Match[1]) {
+        return `https://lh3.googleusercontent.com/d/${lh3Match[1]}`;
+    }
+    
+    if (str.includes("drive.google.com") || str.includes("docs.google.com")) {
+        const idMatch = str.match(/[-\w]{25,}/);
+        if (idMatch && idMatch[0]) {
+            return `https://lh3.googleusercontent.com/d/${idMatch[0]}`;
+        }
+    }
+    
+    return str;
+}
+
+function renderTrackingProgressView(inputKode, d) {
+    const container = document.getElementById('trackingResultContainer');
+    
+    const stages = [
+        { key: 'tglMasukLaporan', label: 'Tanggal Masuk Laporan', icon: 'fa-inbox' },
+        { key: 'tglVerifikasi', label: 'Tanggal Verifikasi', icon: 'fa-clipboard-check' },
+        { key: 'tglDispatch', label: 'Tanggal Dispatch', icon: 'fa-bullhorn' },
+        { key: 'tglBerangkat', label: 'Tanggal Berangkat', icon: 'fa-truck-fast' },
+        { key: 'tglTiba', label: 'Tanggal Tiba di Lokasi', icon: 'fa-location-dot' },
+        { key: 'tglSelesai', label: 'Tanggal Selesai Penanganan', icon: 'fa-flag-checkered' },
+        { key: 'tglDitutup', label: 'Tanggal Ditutup', icon: 'fa-lock' }
+    ];
+    
+    let lastCompletedIndex = -1;
+    stages.forEach((st, idx) => {
+        if (d[st.key] && String(d[st.key]).trim() !== "") {
+            lastCompletedIndex = idx;
+        }
+    });
+    
+    const timelineHtml = stages.map((st, idx) => {
+        const val = d[st.key] && String(d[st.key]).trim() !== "" ? d[st.key] : "Menunggu Tahapan";
+        const isDone = idx <= lastCompletedIndex;
+        const isLatest = idx === lastCompletedIndex && lastCompletedIndex !== -1;
+        const stateClass = isLatest ? "active-latest" : (isDone ? "completed" : "");
+        
+        return `
+                    <div class="timeline-step-item ${stateClass}">
+                        <span class="timeline-step-dot"></span>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap;">
+                            <div>
+                                <p class="timeline-step-label"><i class="fa-solid ${st.icon}" style="margin-right:0.35rem; color:${isLatest ? '#dc2626' : (isDone ? '#10b981' : '#94a3b8')};"></i>${st.label}</p>
+                                <span class="timeline-step-time">${escapeHtmlText(val)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+    }).join("");
+    
+    const fotoKejadianUrl = normalizeDriveImageUrl(d.fotoKejadian);
+    const fotoPenyelamatanUrl = normalizeDriveImageUrl(d.fotoPenyelamatan);
+    
+    const fotoKejadianHtml = fotoKejadianUrl ?
+        `<img src="${escapeHtmlAttr(fotoKejadianUrl)}" alt="Foto Kejadian" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='<span style=\'font-size:0.75rem;color:#64748b;\'>Foto belum tersedia</span>'">` :
+        `<span style="font-size:0.75rem;color:#64748b;"><i class="fa-regular fa-image"></i> Belum ada foto</span>`;
+    
+    const fotoPenyelamatanHtml = fotoPenyelamatanUrl ?
+        `<img src="${escapeHtmlAttr(fotoPenyelamatanUrl)}" alt="Foto Penyelamatan" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='<span style=\'font-size:0.75rem;color:#64748b;\'>Foto belum tersedia</span>'">` :
+        `<span style="font-size:0.75rem;color:#64748b;"><i class="fa-regular fa-image"></i> Belum ada foto</span>`;
+    
+    const coords = parseCoordinatesFromGps(d.gps);
+    const gpsText = d.gps && String(d.gps).trim() !== "" ? d.gps : "Koordinat GPS belum tersedia";
+    const newCoordsKey = coords ? `${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}` : "";
+    
+    container.innerHTML = `
+                <div class="tracking-section-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                        <div>
+                            <span style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">No. ID Rekap Data</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:1.05rem; font-weight:800; color:#dc2626;">${escapeHtmlText(d.noIdRekap || inputKode)}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                            <span class="tracking-live-pill"><span class="beacon-dot" style="background:#10b981;"></span> LIVE</span>
+                            <span class="ticket-status-pill">
+                                ${lastCompletedIndex >= 0 ? escapeHtmlText(stages[lastCompletedIndex].label) : "Terdaftar"}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="tracking-section-title" style="margin-bottom:0.75rem;">
+                        <span><i class="fa-solid fa-timeline" style="color:#dc2626;"></i> Tahapan Progress Penanganan</span>
+                    </div>
+                    <div class="progress-timeline">
+                        ${timelineHtml}
+                    </div>
+                </div>
+
+                <div class="tracking-section-card">
+                    <div class="tracking-section-title">
+                        <span><i class="fa-solid fa-camera" style="color:#2563eb;"></i> Dokumentasi Foto (Rekap Data)</span>
+                    </div>
+                    <div class="evidence-photo-grid">
+                        <div class="evidence-photo-box">
+                            <div class="evidence-photo-frame">${fotoKejadianHtml}</div>
+                            <div class="evidence-photo-caption">
+                                <span>Foto Kejadian</span>
+                                <span style="font-size:0.68rem; color:#64748b;">Kolom H</span>
+                            </div>
+                        </div>
+                        <div class="evidence-photo-box">
+                            <div class="evidence-photo-frame">${fotoPenyelamatanHtml}</div>
+                            <div class="evidence-photo-caption">
+                                <span>Foto Penyelamatan</span>
+                                <span style="font-size:0.68rem; color:#64748b;">Kolom M</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracking-section-card">
+                    <div class="tracking-section-title" style="margin-bottom:0.45rem;">
+                        <span><i class="fa-solid fa-map-location-dot" style="color:#10b981;"></i> Titik Lokasi GPS (Kolom T)</span>
+                    </div>
+                    <p style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:#334155; margin:0 0 0.75rem;">${escapeHtmlText(gpsText)}</p>
+                    <div id="trackingGpsMap" class="tracking-map-box"></div>
+                </div>
+            `;
+    
+    if (coords && typeof L !== "undefined") {
+        if (trackingMapInstance && lastRenderedCoordsKey === newCoordsKey) {
+            trackingMapInstance.invalidateSize();
+        } else {
+            if (trackingMapInstance) {
+                trackingMapInstance.remove();
+                trackingMapInstance = null;
+            }
+            lastRenderedCoordsKey = newCoordsKey;
+            trackingMapInstance = L.map('trackingGpsMap').setView([coords.lat, coords.lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(trackingMapInstance);
+            
+            L.marker([coords.lat, coords.lng])
+                .addTo(trackingMapInstance)
+                .bindPopup(`<b>No. ID: ${escapeHtmlText(d.noIdRekap || inputKode)}</b><br>GPS: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`)
+                .openPopup();
+        }
+    } else {
+        lastRenderedCoordsKey = "";
+        if (trackingMapInstance) {
+            trackingMapInstance.remove();
+            trackingMapInstance = null;
+        }
+        const mapEl = document.getElementById('trackingGpsMap');
+        if (mapEl) {
+            mapEl.innerHTML = `<div style="height:100%; display:flex; align-items:center; justify-content:center; background:#f1f5f9; color:#64748b; font-size:0.78rem; padding:1rem; text-align:center;">Titik koordinat GPS pada kolom T belum valid atau belum tersedia.</div>`;
+        }
+    }
+}
+
+        // ==========================================
+        // 0. SPA TAB SWITCHER (NATIVE APP FEEL)
+        // ==========================================
+        function switchTab(tabId, element) {
+            if (element && element.classList.contains('active')) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            document.querySelectorAll('.app-page').forEach(page => {
+                page.classList.remove('active-page');
+            });
+            
+            const targetPage = document.getElementById('tab-' + tabId);
+            if(targetPage) {
+                targetPage.classList.add('active-page');
+            }
+            
+            if (tabId === 'beranda' || tabId === 'berita') {
+                loadBeritaRealtime();
+            } else if (tabId === 'riwayat') {
+                loadRiwayatPerangkatRealtime();
+            }
+
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            if (element) {
+                element.classList.add('active');
+            } else if (tabId === 'riwayat') {
+                const rBtn = document.getElementById('nav-btn-riwayat');
+                if (rBtn) rBtn.classList.add('active');
+            }
+
+            const header = document.querySelector('.header');
+            if(tabId === 'beranda') {
+                header.classList.remove('header-minimal');
+            } else {
+                header.classList.add('header-minimal');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 1. CAROUSEL HERO LOGIC
+        // ==========================================
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-item');
+        const dots = document.querySelectorAll('.slide-dot');
+        const totalSlides = slides.length;
+        let slideInterval;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                dots[i].classList.remove('active');
+                dots[i].classList.add('inactive');
+            });
+            
+            slides[index].classList.add('active');
+            dots[index].classList.remove('inactive');
+            dots[index].classList.add('active');
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            const next = (currentSlide + 1) % totalSlides;
+            showSlide(next);
+            resetInterval();
+        }
+
+        function prevSlide() {
+            const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(prev);
+            resetInterval();
+        }
+
+        function startInterval() {
+            slideInterval = setInterval(nextSlide, 5000);
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            startInterval();
+        }
+
+        startInterval();
+
+        // ==========================================
+        // 2. MODAL MANAGEMENT
+        // ==========================================
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            if (modalId === 'trackingSidebarModal' || modalId === 'ticketSidebarModal') {
+                const otherSidebarOpen =
+                    (modalId !== 'trackingSidebarModal' && document.getElementById('trackingSidebarModal') && !document.getElementById('trackingSidebarModal').classList.contains('hidden')) ||
+                    (modalId !== 'ticketSidebarModal' && document.getElementById('ticketSidebarModal') && !document.getElementById('ticketSidebarModal').classList.contains('hidden'));
+                if (!otherSidebarOpen) {
+                    document.body.classList.remove('hide-bottom-nav');
+                }
+            }
+            document.body.style.overflow = 'auto';
+        }
+
+        function openEmergencyModal() {
+            openModal('emergencyModal');
+        }
+
+        function openReportModal(category = 'kebakaran') {
+            const select = document.getElementById('reportCategory');
+            loadKategoriForm();
+            select.value = category;
+            
+            const titleElement = document.getElementById('reportModalTitle');
+            if (category === 'kebakaran') titleElement.innerText = "Lapor Kebakaran";
+            else if (category === 'rescue') titleElement.innerText = "Lapor Penyelamatan (Rescue)";
+            else if (category === 'bencana') titleElement.innerText = "Lapor Bencana Alam";
+            else if (category === 'medis') titleElement.innerText = "Lapor Medis Darurat";
+            else titleElement.innerText = "Form Laporan Kejadian";
+            
+            openModal('reportModal');
+        }
+
+        function openStatusSiagaModal() {
+            openModal('siagaModal');
+        }
+
+        function openInfografisModal() {
+            openModal('infografisModal');
+        }
+
+        function openEdukasiModal() {
+            showToast('Modul Edukasi sedang dalam pengembangan.', 'info');
+        }
+
+        function openInfoDamkarModal() {
+            openTrackingTicketSidebar();
+        }
+
+        function openNotificationModal() {
+            showToast('Anda memiliki 3 pemberitahuan baru.', 'info');
+        }
+
+        // ==========================================
+        // 3. FORM LAPORAN & SIDEBAR TIKET PENGADUAN
+        // ==========================================
+        let fotoBase64Data = "";
+
+        function toggleKategoriLainnya() {
+            const select = document.getElementById('reportCategory');
+            const groupLainnya = document.getElementById('kategoriLainnyaGroup');
+            const inputLainnya = document.getElementById('kategoriLainnya');
+            
+            if (select.value === 'Lainnya') {
+                groupLainnya.classList.remove('hidden-smooth');
+                groupLainnya.classList.add('show-smooth');
+                inputLainnya.setAttribute('required', 'true');
+                setTimeout(() => inputLainnya.focus(), 300);
+            } else {
+                groupLainnya.classList.remove('show-smooth');
+                groupLainnya.classList.add('hidden-smooth');
+                inputLainnya.removeAttribute('required');
+                inputLainnya.value = '';
+            }
+        }
+
+        function handlePhotoPreview(input) {
+            const previewArea = document.getElementById('photoPreviewArea');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    fotoBase64Data = e.target.result;
+                    previewArea.innerHTML = `
+                        <div style="position: relative; width: 100%; height: 150px; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                            <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
+                            <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: white; font-size: 11px; font-weight:bold; padding: 1rem 0.5rem 0.5rem; text-align:center;">Foto Tersimpan</div>
+                        </div>
+                    `;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function loadKategoriForm() {
+            try {
+                const res = await fetch(GAS_NEWS_URL + "?action=getKategori");
+                const result = await res.json();
+                
+                let categories = [];
+                if (result.status === 'success' && Array.isArray(result.data) && result.data.length > 0) {
+                    categories = result.data;
+                } else {
+                    categories = ['Kebakaran', 'Rescue', 'Bencana', 'Medis'];
+                }
+                
+                if (!categories.includes('Lainnya')) {
+                    categories.push('Lainnya');
+                }
+                
+                renderCustomDropdownOptions(categories);
+            } catch (e) {
+                console.error('Gagal memuat kategori', e);
+                renderCustomDropdownOptions(['Kebakaran', 'Rescue', 'Bencana', 'Medis', 'Lainnya']);
+            }
+        }
+
+        function renderCustomDropdownOptions(categories) {
+            const optionsContainer = document.getElementById('customOptionsContainer');
+            const select = document.getElementById('reportCategory');
+            
+            if (!optionsContainer || !select) return;
+            
+            optionsContainer.innerHTML = '';
+            select.innerHTML = '';
+            
+            categories.forEach((cat, idx) => {
+                let iconClass = 'fa-solid fa-fire';
+                const lower = cat.toLowerCase();
+                if (lower.includes('rescue')) iconClass = 'fa-solid fa-life-ring';
+                else if (lower.includes('bencana')) iconClass = 'fa-solid fa-house-chimney-crack';
+                else if (lower.includes('medis')) iconClass = 'fa-solid fa-kit-medical';
+                else if (lower.includes('lain')) iconClass = 'fa-solid fa-ellipsis';
+                
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+                
+                const optionDiv = document.createElement('div');
+                optionDiv.className = `custom-option ${idx === 0 ? 'selected' : ''}`;
+                optionDiv.innerHTML = `<i class="${iconClass}"></i> <span>${cat}</span>`;
+                
+                optionDiv.onclick = (e) => {
+                    e.stopPropagation();
+                    selectCustomCategory(cat, iconClass);
+                    document.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+                    optionDiv.classList.add('selected');
+                    closeCustomSelect();
+                };
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            if (categories.length > 0) {
+                let defaultIcon = 'fa-solid fa-fire';
+                const firstLower = categories[0].toLowerCase();
+                if (firstLower.includes('rescue')) defaultIcon = 'fa-solid fa-life-ring';
+                else if (firstLower.includes('bencana')) defaultIcon = 'fa-solid fa-house-chimney-crack';
+                else if (firstLower.includes('medis')) defaultIcon = 'fa-solid fa-kit-medical';
+                else if (firstLower.includes('lain')) defaultIcon = 'fa-solid fa-ellipsis';
+                
+                selectCustomCategory(categories[0], defaultIcon);
+            }
+        }
+
+        function selectCustomCategory(value, iconClass) {
+            const select = document.getElementById('reportCategory');
+            const valueBox = document.getElementById('customSelectValue');
+            
+            select.value = value;
+            valueBox.innerHTML = `<i class="${iconClass}"></i><span>${value}</span>`;
+            
+            toggleKategoriLainnya();
+        }
+
+        function toggleCustomSelect() {
+            const wrapper = document.getElementById('customSelectWrapper');
+            wrapper.classList.toggle('open');
+        }
+
+        function closeCustomSelect() {
+            const wrapper = document.getElementById('customSelectWrapper');
+            if (wrapper) wrapper.classList.remove('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('customSelectWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeCustomSelect();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadKategoriForm();
+            loadRiwayatPerangkatRealtime();
+        });
+
+        document.getElementById('reportCategory').addEventListener('focus', function() {
+            if (this.options.length <= 1) loadKategoriForm();
+        }, { once: true });
+
+        // Submit Laporan Realtime ke Sheet Pengaduan (Kolom A - K)
+        async function submitEmergencyReport(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitReport');
+            
+            if (!fotoBase64Data) {
+                showToast('Harap lampirkan foto bukti kejadian terlebih dahulu.', 'error');
+                return;
+            }
+            
+            const oriText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>MENGIRIM DATA...</span>';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+
+            const namaVal = document.getElementById('laporNama').value.trim();
+            const alamatVal = document.getElementById('laporAlamat').value.trim();
+            const hpVal = document.getElementById('laporHp').value.trim();
+            const kategoriVal = document.getElementById('reportCategory').value.trim();
+            const kategoriLainnyaVal = document.getElementById('kategoriLainnya').value.trim();
+            const deskripsiVal = document.getElementById('laporDeskripsi').value.trim();
+            const gpsVal = document.getElementById('locationInput').value.trim();
+
+            const finalKategori = (kategoriVal.toLowerCase() === 'lainnya' && kategoriLainnyaVal !== '')
+                ? kategoriLainnyaVal
+                : kategoriVal;
+            
+            const payload = {
+                action: 'submitLaporan',
+                deviceId: getDeviceId(),
+                nama: namaVal,
+                alamat: alamatVal,
+                hp: hpVal,
+                kategori: kategoriVal,
+                kategoriLainnya: kategoriLainnyaVal,
+                deskripsi: deskripsiVal,
+                foto: fotoBase64Data,
+                gps: gpsVal
+            };
+            
+            try {
+                const response = await fetch(GAS_NEWS_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    closeModal('reportModal');
+                    document.getElementById('emergencyReportForm').reset();
+                    fotoBase64Data = "";
+                    document.getElementById('photoPreviewArea').innerHTML = `
+                        <i class="fa-solid fa-camera-retro" style="font-size: 2rem; color: #94a3b8;"></i>
+                        <p style="font-size: 0.8rem; color: #475569; font-weight: 600; margin:0;">Klik untuk Ambil Foto / Upload</p>
+                        <p style="font-size: 10px; color: #94a3b8; margin:0;">Realtime Bukti Kejadian</p>`;
+                    document.getElementById('kategoriLainnyaGroup').classList.replace('show-smooth', 'hidden-smooth');
+                    
+                    const nowFormatted = new Date().toLocaleString('id-ID', {
+                        day: '2-digit', month: 'short', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+
+                    const createdTicket = {
+                        noId: result.noId || 'PGD-0001',
+                        nama: namaVal,
+                        hp: hpVal,
+                        kategori: finalKategori,
+                        alamat: alamatVal,
+                        deskripsi: deskripsiVal,
+                        gps: gpsVal,
+                        status: 'Pesan Baru',
+                        tanggal: nowFormatted
+                    };
+
+                    saveDeviceTicketRecord(createdTicket);
+                    renderRiwayatListCards(getSavedDeviceTickets());
+
+                    openTicketSidebar(createdTicket, true);
+                    showToast('Laporan berhasil dikirim! Tiket ' + createdTicket.noId + ' diterbitkan.', 'success');
+                } else {
+                    showToast('Gagal menyimpan laporan: ' + (result.message || 'Server error'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Kesalahan jaringan, coba lagi.', 'error');
+            } finally {
+                btn.innerHTML = oriText;
+                btn.style.opacity = '1';
+                btn.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // 4. NEWS FILTERING & READER LOGIC
+        // ==========================================
+        function filterNews(category, btnElement) {
+            const tabs = document.querySelectorAll('.news-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                tab.classList.add('inactive');
+            });
+            btnElement.classList.remove('inactive');
+            btnElement.classList.add('active');
+            
+            const cards = document.querySelectorAll('#newsGrid .news-card');
+            let displayedCount = 0;
+            
+            cards.forEach(card => {
+                card.classList.remove('tab-animated');
+                const cardCategory = (card.getAttribute('data-category') || '').toLowerCase();
+                const matchCategory = (category === 'all' || cardCategory.includes(category.toLowerCase()));
+                
+                if (matchCategory) {
+                    card.style.display = 'flex';
+                    void card.offsetWidth;
+                    card.classList.add('tab-animated');
+                    displayedCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            const gridContainer = document.getElementById('newsGrid');
+            const emptyMsg = gridContainer.querySelector('.empty-filter-msg');
+            
+            if (displayedCount === 0) {
+                if (!emptyMsg) {
+                    gridContainer.insertAdjacentHTML('beforeend', '<p class="empty-filter-msg" style="text-align:center; color:#64748b; font-size:12px; padding:1rem 0; width:100%;">Belum ada data untuk kategori ini.</p>');
+                }
+            } else if (emptyMsg) {
+                emptyMsg.remove();
+            }
+        }
+
+        function switchNewsSubTab(category, btnElement) {
+            const tabs = document.querySelectorAll('.news-tab-item');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            btnElement.classList.add('active');
+            
+            const newsCards = document.querySelectorAll('.detik-news-card');
+            newsCards.forEach(card => {
+                const subcats = card.getAttribute('data-subcat') || '';
+                if (category === 'terkini' || subcats.includes(category)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        let newsData = {};
+
+        function timeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (isNaN(seconds)) return dateString;
+            if (seconds < 60) return "Baru saja";
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return minutes + " menit yang lalu";
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return hours + " jam yang lalu";
+            const days = Math.floor(hours / 24);
+            return days + " hari yang lalu";
+        }
+
+        function formatDateModal(dateString) {
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
+            
+            const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+            const d = date.getDate().toString().padStart(2, '0');
+            const m = months[date.getMonth()];
+            const y = date.getFullYear();
+            
+            return `${d} ${m} ${y}`;
+        }
+
+        function getKategoriColor(kategori) {
+            const kat = (kategori || '').toLowerCase();
+            if (kat.includes('kebakaran')) return '#ef4444';
+            if (kat.includes('rescue')) return '#3b82f6';
+            if (kat.includes('edukasi')) return '#f59e0b';
+            if (kat.includes('pengumuman')) return '#10b981';
+            return '#64748b';
+        }
+
+        function normalizeBeritaItem(raw, fallbackId) {
+            if (Array.isArray(raw)) {
+                return {
+                    id: fallbackId,
+                    judul: raw[0] || 'Tanpa Judul',
+                    deskripsi: raw[1] || '',
+                    tanggal: raw[2] || '',
+                    lokasi: raw[3] || '-',
+                    kategori: raw[4] || 'Umum',
+                    label: raw[5] || 'Berita',
+                    teratas: raw[6] || '',
+                    pembuat: raw[7] || 'Humas Damkar',
+                    foto: raw[8] || 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'
+                };
+            }
+            
+            const obj = raw || {};
+            return {
+                id: obj.id ?? fallbackId,
+                judul: obj.judul ?? obj.title ?? obj.Judul ?? 'Tanpa Judul',
+                deskripsi: obj.deskripsi ?? obj.isi ?? obj.konten ?? obj.Deskripsi ?? '',
+                tanggal: obj.tanggal ?? obj.date ?? obj.Tanggal ?? '',
+                lokasi: obj.lokasi ?? obj.Lokasi ?? '-',
+                kategori: obj.kategori ?? obj.category ?? obj.Kategori ?? 'Umum',
+                label: obj.label ?? obj.Label ?? 'Berita',
+                teratas: obj.teratas ?? obj.headline ?? obj.Teratas ?? '',
+                pembuat: obj.pembuat ?? obj.author ?? obj.Pembuat ?? 'Humas Damkar',
+                foto: obj.foto ?? obj.image ?? obj.gambar ?? obj.Foto ?? 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'
+            };
+        }
+
+        async function loadBeritaRealtime() {
+            const feedContainer = document.getElementById('newsFeedList');
+            const heroContainer = document.getElementById('detikHeroContainer');
+            const breakingText = document.querySelector('.detik-breaking-text');
+            const homeNewsGrid = document.getElementById('newsGrid');
+            
+            try {
+                const endpoint = GAS_NEWS_URL.includes('?') ?
+                    `${GAS_NEWS_URL}&action=getBerita` :
+                    `${GAS_NEWS_URL}?action=getBerita`;
+                
+                const response = await fetch(endpoint);
+                const result = await response.json();
+                
+                if (result.status === 'success' && Array.isArray(result.data) && result.data.length > 0) {
+                    newsData = {};
+                    if (feedContainer) feedContainer.innerHTML = '';
+                    if (homeNewsGrid) homeNewsGrid.innerHTML = '';
+                    
+                    const items = result.data.map((row, idx) => normalizeBeritaItem(row, idx + 1));
+                    
+                    items.sort((a, b) => {
+                        const tsA = Number(a.timestamp) || Date.parse(a.tanggal) || 0;
+                        const tsB = Number(b.timestamp) || Date.parse(b.tanggal) || 0;
+                        if (tsA !== tsB) return tsB - tsA;
+                        return Number(b.id) - Number(a.id);
+                    });
+                    
+                    items.forEach(item => {
+                        newsData[item.id] = item;
+                    });
+                    
+                    const headlineItems = items.filter(item => {
+                        const teratasVal = (item.teratas || '').toString().toLowerCase().trim();
+                        return teratasVal === 'ya' || teratasVal === 'true' || teratasVal === 'headline';
+                    });
+                    
+                    const displayHeadlines = headlineItems.length > 0 ? headlineItems : [items[0]];
+                    
+                    if (breakingText && displayHeadlines.length > 0) {
+                        breakingText.innerText = displayHeadlines[0].judul;
+                    }
+                    
+                    if (heroContainer && displayHeadlines.length > 0) {
+                        let slidesHTML = displayHeadlines.map(item => `
+                          <div class="detik-hero-card" onclick="openNewsDetail(${item.id})" style="width: 100%; min-width: 100%; max-width: 100%; margin: 0; padding: 0; box-sizing: border-box; flex-shrink: 0; cursor: pointer;">
+                            <div class="detik-hero-img-box" style="width: 100%; margin: 0; border-radius: 0;">
+                              <img src="${item.foto}" alt="${item.judul}" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                              <div class="detik-hero-overlay">
+                                <span class="detik-hero-tag">${item.label || 'HEADLINE'}</span>
+                                <h3 class="detik-hero-title">${item.judul}</h3>
+                                <div class="detik-hero-meta">
+                                  <span><i class="fa-regular fa-clock"></i> ${timeAgo(item.tanggal)}</span>
+                                  <span>&bull;</span>
+                                  <span>${item.pembuat || 'Humas Damkar'}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        `).join('');
+                        
+                        let dotsHTML = '';
+                        if (displayHeadlines.length > 1) {
+                            dotsHTML = `
+                            <div id="headlineDotsContainer" style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10;">
+                              ${displayHeadlines.map((_, idx) => `
+                                <span class="headline-dot" style="width: ${idx === 0 ? '20px' : '8px'}; height: 8px; background-color:${idx === 0 ? '#ffffff' : 'rgba(255,255,255,0.5)'}; border-radius: 4px; transition: all 0.3s ease;"></span>
+                              `).join('')}
+                            </div>
+                          `;
+                        }
+                        
+                        heroContainer.innerHTML = `
+                          <div style="overflow: hidden; width: 100%; position: relative; border-radius: 12px; margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                            <div id="headlineTrackContainer" style="display: flex; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); width: 100%;">
+                              ${slidesHTML}
+                            </div>
+                            ${dotsHTML}
+                          </div>
+                        `;
+                        
+                        if (displayHeadlines.length > 1) {
+                            if (window.headlineSliderInterval) clearInterval(window.headlineSliderInterval);
+                            let currentSlide = 0;
+                            const track = document.getElementById('headlineTrackContainer');
+                            const dots = document.querySelectorAll('#headlineDotsContainer .headline-dot');
+                            
+                            window.headlineSliderInterval = setInterval(() => {
+                                currentSlide = (currentSlide + 1) % displayHeadlines.length;
+                                if (track) {
+                                    track.style.transform = `translateX(-${currentSlide * 100}%)`;
+                                }
+                                
+                                dots.forEach((dot, index) => {
+                                    if (index === currentSlide) {
+                                        dot.style.width = '20px';
+                                        dot.style.backgroundColor = '#ffffff';
+                                    } else {
+                                        dot.style.width = '8px';
+                                        dot.style.backgroundColor = 'rgba(255,255,255,0.5)';
+                                    }
+                                });
+                            }, 4000);
+                        }
+                    }
+                    
+                    if (homeNewsGrid) {
+                        items.forEach((item) => {
+                            let excerpt = item.deskripsi || 'Tidak ada deskripsi rinci.';
+                            if (excerpt.length > 85) excerpt = excerpt.substring(0, 85) + '...';
+                            
+                            let labelText = (item.label || 'Berita').toString().trim();
+                            let labelType = labelText.toLowerCase();
+                            let catClass = (item.kategori || 'berita').toString().trim().toLowerCase();
+                            
+                            let badgeBgColor = '#dc2626';
+                            let cardColorClass = 'tipe-berita';
+                            
+                            if (labelType.includes('informasi')) {
+                                badgeBgColor = '#2563eb';
+                                cardColorClass = 'tipe-informasi';
+                            } else if (labelType.includes('edukasi')) {
+                                badgeBgColor = '#f59e0b';
+                                cardColorClass = 'tipe-edukasi';
+                            } else if (labelType.includes('pengumuman')) {
+                                badgeBgColor = '#10b981';
+                                cardColorClass = 'tipe-pengumuman';
+                            }
+                            
+                            const cardHTML = `
+                                <article onclick="openNewsDetail(${item.id})" data-category="${catClass} ${labelType}" class="news-card tab-animated ${cardColorClass}" style="display: flex;">
+                                  <div class="news-thumb-wrapper">
+                                    <img src="${item.foto}" alt="${item.judul}" class="news-thumb-img" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                                    <span class="news-category-badge" style="background-color: ${badgeBgColor}; color: #ffffff;">${labelText}</span>
+                                  </div>
+                                  <div class="news-content">
+                                    <div>
+                                      <h4 class="news-card-title">${item.judul}</h4>
+                                      <p class="news-card-excerpt">${excerpt}</p>
+                                    </div>
+                                    <div class="news-card-footer">
+                                      <span><i class="fa-regular fa-calendar"></i> ${formatDateModal(item.tanggal)}</span>
+                                      <span class="news-read-more">Baca <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i></span>
+                                    </div>
+                                  </div>
+                                </article>
+                              `;
+                            homeNewsGrid.insertAdjacentHTML('beforeend', cardHTML);
+                        });
+                    }
+                    
+                    if (feedContainer) {
+                        items.forEach(item => {
+                            const kategoriSafe = (item.kategori || 'Umum').toString().trim();
+                            const labelSafe = (item.label || 'Berita').toString().trim();
+                            
+                            const card = document.createElement('div');
+                            card.className = 'detik-news-card';
+                            
+                            const subCatStr = `terkini terpopuler ${kategoriSafe.toLowerCase()} ${labelSafe.toLowerCase()}`;
+                            card.setAttribute('data-subcat', subCatStr);
+                            card.onclick = () => openNewsDetail(item.id);
+                            
+                            card.innerHTML = `
+                                <div class="detik-news-content">
+                                  <span class="detik-news-category" style="color: ${getKategoriColor(kategoriSafe)}; font-weight: bold;">${kategoriSafe}</span>
+                                  <h4 class="detik-news-title">${item.judul || 'Tanpa Judul'}</h4>
+                                  <div class="detik-news-time">
+                                    <i class="fa-regular fa-clock"></i> ${timeAgo(item.tanggal)}
+                                  </div>
+                                </div>
+                                <img src="${item.foto}" class="detik-news-thumb" alt="Thumbnail" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                              `;
+                            
+                            feedContainer.appendChild(card);
+                        });
+                    }
+                    
+                } else {
+                    const emptyMsg = `<div style="text-align:center; padding: 2rem; color:#64748b;">Belum ada berita atau informasi yang dipublikasikan.</div>`;
+                    if (feedContainer) feedContainer.innerHTML = emptyMsg;
+                    if (homeNewsGrid) homeNewsGrid.innerHTML = emptyMsg;
+                }
+                
+            } catch (err) {
+                console.error("Gagal mengambil data berita:", err);
+                const errMsg = `<div style="text-align:center; padding: 2rem; color:#ef4444;">Gagal memuat berita realtime. Silakan periksa koneksi internet Anda.</div>`;
+                if (feedContainer) feedContainer.innerHTML = errMsg;
+                if (homeNewsGrid) homeNewsGrid.innerHTML = errMsg;
+            }
+        }
+
+// ==========================================
+// SHARE DETAIL BERITA (FLOATING BOTTOM)
+// ==========================================
+let activeNewsDetailItem = null;
+
+function openNewsDetail(id) {
+    const data = newsData[id];
+    if (!data) return;
+    activeNewsDetailItem = data;
+    
+    document.getElementById('newsDetailImg').src = data.foto;
+    document.getElementById('newsDetailTitle').innerText = data.judul;
+    document.getElementById('newsDetailDate').innerText = formatDateModal(data.tanggal);
+    
+    const authorElem = document.getElementById('newsDetailAuthor');
+    if (authorElem) authorElem.innerText = data.pembuat || 'Humas Damkar';
+    
+    const badge = document.getElementById('newsDetailBadge');
+    badge.innerText = data.label || 'HEADLINE';
+    badge.className = 'detik-hero-tag';
+    badge.style.position = 'static';
+    badge.style.display = 'inline-block';
+    badge.style.marginBottom = '0.65rem';
+    badge.style.borderRadius = '15px';
+    
+    let rawText = data.deskripsi || 'Tidak ada deskripsi rinci.';
+    if (data.lokasi) {
+        rawText = `<strong>${data.lokasi}</strong> - ${rawText}`;
+    }
+    
+    const formattedContent = rawText.split('\n').filter(p => p.trim() !== '').map(p => `<p>${p}</p>`).join('');
+    document.getElementById('newsDetailContent').innerHTML = formattedContent;
+    
+    const sidebarCard = document.querySelector('#newsDetailModal .modal-card.lg');
+    if (sidebarCard) sidebarCard.scrollTop = 0;
+    
+    openModal('newsDetailModal');
+}
+
+async function shareCurrentNewsDetail() {
+    if (!activeNewsDetailItem) return;
+    const title = activeNewsDetailItem.judul || "Berita Satria Damkar";
+    const shareUrl = window.location.href;
+    const shareText = `${title} - Satria Damkar`;
+    
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: title,
+                text: shareText,
+                url: shareUrl
+            });
+            showToast("Berita berhasil dibagikan!", "success");
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+        }
+    }
+    
+    const copied = await copyTextToClipboardReliable(`${shareText}\n${shareUrl}`);
+    if (copied) {
+        showToast("Tautan & judul berita berhasil disalin!", "success");
+    } else {
+        showToast("Tidak dapat menyalin tautan otomatis.", "error");
+    }
+}
+
+        // ==========================================
+        // 6. UTILITIES
+        // ==========================================
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast-msg ${type}`;
+            
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check" style="color: #10b981;"></i>' 
+                : '<i class="fa-solid fa-circle-info" style="color: #3b82f6;"></i>';
+                
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.3s ease';
+                
+                setTimeout(() => {
+                    if (container.contains(toast)) {
+                        container.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if(e.target === this) {
+                    closeModal(this.id);
+                }
+            });
+        });
+
+        // ==========================================
+        // 7. AUTOPLAY SCROLL STATS (MOBILE)
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBeritaRealtime();
+            const statsBar = document.getElementById('statsBarTrack');
+            if (statsBar) {
+                let autoScrollInterval;
+                const startAutoScroll = () => {
+                    clearInterval(autoScrollInterval);
+                    autoScrollInterval = setInterval(() => {
+                        if (window.innerWidth < 768) {
+                            const firstCard = statsBar.querySelector('.stat-card-modern');
+                            if (!firstCard) return;
+                            
+                            const gap = parseInt(window.getComputedStyle(statsBar).gap) || 16;
+                            const cardWidth = firstCard.offsetWidth + gap; 
+                            const maxScroll = statsBar.scrollWidth - statsBar.clientWidth;
+                            
+                            if (statsBar.scrollLeft >= maxScroll - 10) {
+                                statsBar.scrollTo({ left: 0, behavior: 'smooth' });
+                            } else {
+                                statsBar.scrollBy({ left: cardWidth, behavior: 'smooth' });
+                            }
+                        }
+                    }, 3000);
+                };
+                
+                startAutoScroll();
+                statsBar.addEventListener('touchstart', () => clearInterval(autoScrollInterval), {passive: true});
+                statsBar.addEventListener('mousedown', () => clearInterval(autoScrollInterval));
+            }
+        });
+        
+        // ==========================================
+        // TIKTOK FEED INTERACTION LOGIC
+        // ==========================================
+        function toggleTikTokPlay(video) {
+            const card = video.closest('.tiktok-card');
+            const overlay = card.querySelector('.tiktok-play-overlay');
+            const icon = overlay.querySelector('i');
+            
+            if (video.paused) {
+                video.play();
+                icon.className = 'fa-solid fa-play';
+            } else {
+                video.pause();
+                icon.className = 'fa-solid fa-pause';
+            }
+            
+            overlay.classList.add('show');
+            setTimeout(() => {
+                overlay.classList.remove('show');
+            }, 600);
+        }
+
+        function toggleTikTokSound(btn) {
+            const card = btn.closest('.tiktok-card');
+            const video = card.querySelector('.tiktok-video');
+            const icon = btn.querySelector('i');
+            
+            if (video.muted) {
+                video.muted = false;
+                icon.className = 'fa-solid fa-volume-high';
+                showToast('Suara diaktifkan', 'info');
+            } else {
+                video.muted = true;
+                icon.className = 'fa-solid fa-volume-xmark';
+                showToast('Suara dibisukan', 'info');
+            }
+        }
+
+        function toggleTikTokLike(btn) {
+            btn.classList.toggle('liked');
+            if (btn.classList.contains('liked')) {
+                showToast('Ditambahkan ke Suka', 'success');
+            }
+        }
+
+        function toggleTikTokBookmark(btn) {
+            btn.classList.toggle('bookmarked');
+            if (btn.classList.contains('bookmarked')) {
+                showToast('Video disimpan ke Favorit', 'success');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const tiktokVideos = document.querySelectorAll('.tiktok-video');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const video = entry.target;
+                        if (entry.isIntersecting) {
+                            video.play().catch(() => {});
+                        } else {
+                            video.pause();
+                        }
+                    });
+                }, { threshold: 0.6 });
+                
+                tiktokVideos.forEach(video => observer.observe(video));
+            }
+        });
+
+        function getRealtimeGPS() {
+            const locationInput = document.getElementById('locationInput');
+            if (navigator.geolocation) {
+                showToast('Mengambil lokasi GPS riil...', 'info');
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        locationInput.value = `${lat}, ${lng}`;
+                        showToast('Lokasi GPS berhasil didapatkan!', 'success');
+                    },
+                    (error) => {
+                        showToast('Gagal mendapatkan GPS: ' + error.message, 'error');
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            } else {
+                showToast('Browser Anda tidak mendukung Geolocation.', 'error');
+            }
+        }
+        
+    function normalizeDriveImageUrl(rawUrl) {
+    if (!rawUrl) return "";
+    const str = String(rawUrl).trim();
+    if (!str) return "";
+    
+    // Jika sudah format lh3.googleusercontent.com/d/{ID}
+    const lh3Match = str.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    if (lh3Match && lh3Match[1]) {
+        return `https://lh3.googleusercontent.com/d/${lh3Match[1]}`;
+    }
+    
+    // Jika masih format drive.google.com/file/d/{ID} atau uc?id={ID}
+    if (str.includes("drive.google.com") || str.includes("docs.google.com")) {
+        const idMatch = str.match(/[-\w]{25,}/);
+        if (idMatch && idMatch[0]) {
+            return `https://lh3.googleusercontent.com/d/${idMatch[0]}`;
+        }
+    }
+    
+    return str;
+}
+    </script>
+</body>
+</html>
