@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/glideaceh/satriadamkar/stylev3.css"> 
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
       /* Efek Hover untuk Card Tipe Berita (Warna Merah) */
 .news-card.tipe-berita:hover .news-card-title,
@@ -1179,6 +1179,1034 @@ body.hide-bottom-nav .bottom-nav {
     padding: 0.22rem 0.55rem;
     border-radius: 9999px;
 }
+
+/* --- SIDEBAR / DRAWER KANAN UNTUK HALAMAN POS (MODEL SEPERTI LAPOR) --- */
+#posSidebarModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+    z-index: 9997;
+}
+
+#posSidebarModal .modal-card.lg {
+    width: 100%;
+    max-width: 520px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+#posSidebarModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+
+#posSidebarModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#posSidebarModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+.pos-sidebar-navbar {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.25);
+    z-index: 20;
+}
+
+.pos-sidebar-body {
+    padding: 1.15rem 1.25rem 2rem;
+    overflow-y: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pos-map-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.2rem;
+    padding: 0.85rem;
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.1);
+}
+
+.pos-map-canvas {
+    width: 100%;
+    height: 245px;
+    border-radius: 0.9rem;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    z-index: 1;
+}
+
+.pos-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.15rem 0 0.25rem;
+}
+
+.pos-list-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pos-count-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 0.22rem 0.6rem;
+    border-radius: 9999px;
+}
+
+.pos-card-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #dc2626;
+    border-radius: 1.05rem;
+    padding: 0.95rem 1.05rem;
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.pos-card-item:hover {
+    transform: translateY(-2px);
+    border-color: #fca5a5;
+    border-left-color: #dc2626;
+    box-shadow: 0 12px 22px -8px rgba(220, 38, 38, 0.16);
+}
+
+.pos-card-item.active-pos {
+    background: #fef2f2;
+    border-color: #ef4444;
+    border-left-width: 5px;
+}
+
+.pos-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.pos-id-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.45rem;
+}
+
+.pos-name-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.3rem;
+}
+
+.pos-meta-line {
+    font-size: 0.76rem;
+    color: #475569;
+    margin: 0.2rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    line-height: 1.38;
+}
+
+.pos-meta-line i {
+    color: #dc2626;
+    margin-top: 0.18rem;
+    flex-shrink: 0;
+}
+
+.pos-map-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.pos-map-status-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.btn-reset-pos-map {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-reset-pos-map:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-reset-pos-map.hidden {
+    display: none;
+}
+
+/* --- SIDEBAR / DRAWER KANAN UNTUK HALAMAN INFOGRAFIS (MODEL SEPERTI LAPOR) --- */
+#infografisSidebarModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+    z-index: 9997;
+}
+
+#infografisSidebarModal .modal-card.lg {
+    width: 100%;
+    max-width: 540px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+#infografisSidebarModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+
+#infografisSidebarModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#infografisSidebarModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+.infografis-sidebar-navbar {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.25);
+    z-index: 20;
+}
+
+.infografis-sidebar-body {
+    padding: 1.15rem 1.25rem 2.2rem;
+    overflow-y: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+@keyframes infoCardSmoothIn {
+    0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes infoMarkerRipple {
+    0% { transform: translate(-50%, -50%) scale(0.75); opacity: 0.85; }
+    100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+}
+
+.info-map-shell {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    padding: 0.9rem;
+    box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.14);
+    animation: infoCardSmoothIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.info-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.info-map-canvas {
+    width: 100%;
+    height: 265px;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    position: relative;
+    z-index: 1;
+}
+
+.info-marker-pin {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border: 3px solid #ffffff;
+    box-shadow: 0 6px 14px rgba(185, 28, 28, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 11px;
+    transition: transform 0.25s ease;
+}
+
+.info-marker-pin.closed-pin {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 6px 14px rgba(29, 78, 216, 0.4);
+}
+
+.info-marker-pin::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: rgba(239, 68, 68, 0.45);
+    animation: infoMarkerRipple 2.1s infinite ease-out;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.info-marker-pin.closed-pin::before {
+    background: rgba(37, 99, 235, 0.42);
+}
+
+.info-marker-pin.selected-pin {
+    transform: scale(1.22);
+    border-color: #fef08a;
+}
+
+.info-detail-card {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 16px 32px -12px rgba(220, 38, 38, 0.16);
+    animation: infoCardSmoothIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.info-detail-hero {
+    position: relative;
+    width: 100%;
+    height: 205px;
+    background: #0f172a;
+    overflow: hidden;
+}
+
+.info-detail-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+}
+
+.info-detail-card:hover .info-detail-hero img {
+    transform: scale(1.03);
+}
+
+.info-detail-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.1) 55%, transparent);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0.95rem 1.1rem;
+    color: #ffffff;
+}
+
+.info-detail-body {
+    padding: 1.05rem 1.15rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.info-detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.8rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.info-detail-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.info-detail-icon {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 0.55rem;
+    background: #fef2f2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+}
+
+.info-detail-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    display: block;
+    margin-bottom: 0.1rem;
+}
+
+.info-detail-value {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.42;
+    word-break: break-word;
+}
+
+.info-quick-list-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #dc2626;
+    border-radius: 0.95rem;
+    padding: 0.8rem 0.95rem;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.info-quick-list-item:hover {
+    transform: translateY(-2px);
+    border-color: #fca5a5;
+    box-shadow: 0 10px 18px -8px rgba(220, 38, 38, 0.14);
+}
+
+.info-quick-list-item.is-selected {
+    background: #fef2f2;
+    border-color: #ef4444;
+}
+
+/* --- SIDEBAR / DRAWER KANAN UNTUK HALAMAN INFOGRAFIS (MODEL SEPERTI LAPOR) --- */
+#infografisSidebarModal.modal-overlay {
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.3s ease;
+    padding: 0;
+    z-index: 9997;
+}
+
+#infografisSidebarModal .modal-card.lg {
+    width: 100%;
+    max-width: 560px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+#infografisSidebarModal:not(.hidden) .modal-card.lg {
+    transform: translateX(0);
+}
+
+#infografisSidebarModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#infografisSidebarModal.hidden .modal-card.lg {
+    transform: translateX(100%);
+}
+
+.infografis-sidebar-navbar {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(127, 29, 29, 0.25);
+    z-index: 20;
+}
+
+.infografis-sidebar-body {
+    padding: 1rem 1.15rem 1.5rem;
+    overflow-y: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+@keyframes infoModalPop {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes infoMarkerRipple {
+    0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(2.25); opacity: 0; }
+}
+
+.info-map-shell {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    padding: 0.85rem;
+    box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.14);
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 460px;
+}
+
+.info-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.info-map-stage {
+    position: relative;
+    width: 100%;
+    flex-grow: 1;
+    min-height: 410px;
+    height: 64vh;
+    max-height: 620px;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    z-index: 1;
+}
+
+.info-map-canvas {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* --- LAUNCHER KATEGORI DI BAWAH KIRI PETA (MAX-HEIGHT <= PETA & SCROLLABLE) --- */
+.info-cat-launcher-wrap {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 450;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.45rem;
+    max-width: calc(100% - 1.5rem);
+    max-height: calc(100% - 1.5rem);
+    pointer-events: none;
+}
+
+.info-cat-launcher-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.52rem 0.85rem;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+    transition: transform 0.2s ease, background 0.2s ease;
+    flex-shrink: 0;
+}
+
+.info-cat-launcher-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+}
+
+.info-cat-launcher-panel {
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #cbd5e1;
+    border-radius: 0.95rem;
+    padding: 0.55rem;
+    box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 195px;
+    max-width: 250px;
+    max-height: 225px;
+    overflow-y: auto;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.info-cat-launcher-panel.hidden {
+    display: none;
+}
+
+.info-cat-chip-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.42rem 0.65rem;
+    border-radius: 0.65rem;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+}
+
+.info-cat-chip-btn:hover,
+.info-cat-chip-btn.active {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+
+.info-cat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2);
+}
+
+.info-cat-total-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.12rem 0.45rem;
+    border-radius: 9999px;
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.info-cat-chip-btn.active .info-cat-total-badge {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* --- MARKER BERWARNA SESUAI KATEGORI --- */
+.info-marker-pin {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background: var(--pin-color, #dc2626);
+    border: 3px solid #ffffff;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 12px;
+    transition: transform 0.22s ease;
+}
+
+.info-marker-pin::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background: var(--pin-color, #dc2626);
+    opacity: 0.45;
+    animation: infoMarkerRipple 2.1s infinite ease-out;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.info-marker-pin.selected-pin {
+    transform: scale(1.24);
+    border-color: #fef08a;
+}
+
+/* --- TOMBOL BUKA DETAIL CARD DI DALAM POPUP MARKER --- */
+.btn-popup-detail-card {
+    margin-top: 0.45rem;
+    width: 100%;
+    padding: 0.42rem 0.7rem;
+    border: none;
+    border-radius: 0.55rem;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+    transition: transform 0.18s ease;
+}
+
+.btn-popup-detail-card:hover {
+    transform: translateY(-1px);
+}
+
+/* --- MODAL POP UP DETAIL CARD INFOGRAFIS --- */
+#infografisDetailModal.modal-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    z-index: 10000;
+}
+
+#infografisDetailModal.hidden {
+    display: none;
+}
+
+.info-popup-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    background: #ffffff;
+    border-radius: 1.35rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.42);
+    animation: infoModalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.info-detail-hero {
+    position: relative;
+    width: 100%;
+    height: 205px;
+    background: #0f172a;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.info-detail-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.info-detail-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.12) 55%, transparent);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0.9rem 1.05rem;
+    color: #ffffff;
+}
+
+.info-detail-scroll-body {
+    padding: 1rem 1.15rem 1.2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.68rem;
+}
+
+.info-detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.8rem;
+    padding-bottom: 0.58rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.info-detail-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.info-detail-icon {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 0.55rem;
+    background: #fef2f2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+}
+
+.info-detail-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    display: block;
+    margin-bottom: 0.08rem;
+}
+
+.info-detail-value {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.info-popup-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1.05rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.info-popup-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.78rem;
+    border-radius: 0.65rem;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.info-popup-nav-btn:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.info-popup-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.info-popup-nav-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #475569;
+    text-align: center;
+}
+
+/* --- KARTU GRAFIK LINE ARSIR KEBAKARAN & NON-KEBAKARAN (BERANDA) --- */
+@keyframes grafikCardFadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.grafik-penanganan-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.35rem;
+    padding: 1.15rem 1.2rem;
+    box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.12);
+    animation: grafikCardFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.grafik-penanganan-card:hover {
+    box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.16);
+}
+
+.grafik-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+}
+
+.grafik-title-main {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.grafik-subtitle {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin: 0.2rem 0 0;
+}
+
+.grafik-summary-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.grafik-pill-fire {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.28rem 0.65rem;
+    border-radius: 9999px;
+}
+
+.grafik-pill-nonfire {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.28rem 0.65rem;
+    border-radius: 9999px;
+}
+
+.grafik-canvas-box {
+    position: relative;
+    width: 100%;
+    height: 255px;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+    border-radius: 1rem;
+    padding: 0.65rem 0.5rem 0.35rem;
+}
+
+/* --- JUDUL BAGIAN DI ATAS GRAFIK BERANDA (SERAGAM DENGAN LIST BERITA) --- */
+.beranda-section-heading-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+}
+
+.beranda-section-heading {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.beranda-section-heading-accent {
+    width: 4px;
+    height: 1.05rem;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    flex-shrink: 0;
+}
     </style>
 </head>
 <body>
@@ -1301,12 +2329,12 @@ body.hide-bottom-nav .bottom-nav {
                 </div>
 
                 <div class="services-grid">
-                    <button onclick="scrollToTop()" class="service-card svc-red">
-                        <div class="service-icon">
-                            <i class="fa-solid fa-house-fire"></i>
-                        </div>
-                        <span class="service-label">Pos</span>
-                    </button>
+                    <button onclick="openPosSidebar()" class="service-card svc-red">
+    <div class="service-icon">
+        <i class="fa-solid fa-house-fire"></i>
+    </div>
+    <span class="service-label">Pos</span>
+</button>
 
                     <!-- Menu Grid Informasi membuka Sidebar Cek Kode Tiket & Tahapan Progress -->
                     <button onclick="openTrackingTicketSidebar()" class="service-card svc-teal">
@@ -1376,81 +2404,44 @@ body.hide-bottom-nav .bottom-nav {
                 </div>
             </section>
 
-            <!-- Video Pemadam Kebakaran Section -->
-            <section class="video-section" style="margin-bottom: 2rem">
-                <div class="video-header">
-                    <div class="video-title-group">
-                        <div class="video-title-accent"></div>
-                        <h3 class="video-section-title">Video Damkar Terbaru</h3>
-                    </div>
-                    <a href="#" class="btn-view-all">Lihat Semua <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></a>
-                </div>
-                
-                <div class="video-scroll-container">
-                    <div class="video-card">
-                        <div class="video-wrapper">
-                            <video loop muted playsinline class="video-element" poster="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600"></video>
-                            <div class="video-overlay-ui">
-                                <span class="video-badge"><i class="fa-solid fa-fire"></i> HIGHLIGHT</span>
-                            </div>
-                            <div class="video-play-btn"><i class="fa-solid fa-play" style="margin-left: 3px;"></i></div>
-                        </div>
-                        <div class="video-info">
-                            <h4 class="video-title">Aksi Heroik Penyelamatan Korban Terjebak Api di Ruko</h4>
-                            <p class="video-desc">Tim Satria Damkar berhasil mengevakuasi 3 warga yang terjebak di lantai dua pada insiden kebakaran dini hari tadi.</p>
-                            <div class="video-meta">
-                                <span><i class="fa-regular fa-clock"></i> 2 Jam yang lalu</span>
-                                <div class="video-stats">
-                                    <span class="stat-item"><i class="fa-solid fa-eye"></i> 1.2K</span>
-                                    <span class="stat-item"><i class="fa-solid fa-heart"></i> 345</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="video-card">
-                        <div class="video-wrapper">
-                            <video loop muted playsinline class="video-element" poster="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg"></video>
-                            <div class="video-overlay-ui">
-                                <span class="video-badge" style="background-color: #2563eb;"><i class="fa-solid fa-graduation-cap"></i> EDUKASI</span>
-                            </div>
-                            <div class="video-play-btn"><i class="fa-solid fa-play" style="margin-left: 3px;"></i></div>
-                        </div>
-                        <div class="video-info">
-                            <h4 class="video-title">Tutorial Lengkap Penggunaan APAR (Metode PASS)</h4>
-                            <p class="video-desc">Simak panduan praktis dan cara yang tepat menggunakan Alat Pemadam Api Ringan saat menghadapi percikan api awal.</p>
-                            <div class="video-meta">
-                                <span><i class="fa-regular fa-clock"></i> 1 Hari yang lalu</span>
-                                <div class="video-stats">
-                                    <span class="stat-item"><i class="fa-solid fa-eye"></i> 3.4K</span>
-                                    <span class="stat-item"><i class="fa-solid fa-heart"></i> 892</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="video-card">
-                        <div class="video-wrapper">
-                            <video loop muted playsinline class="video-element" poster="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg"></video>
-                            <div class="video-overlay-ui">
-                                <span class="video-badge" style="background-color: #f59e0b; color: #000;"><i class="fa-solid fa-kit-medical"></i> RESCUE</span>
-                            </div>
-                            <div class="video-play-btn"><i class="fa-solid fa-play" style="margin-left: 3px;"></i></div>
-                        </div>
-                        <div class="video-info">
-                            <h4 class="video-title">Evakuasi Sarang Tawon Vespa Mematikan di Atap Warga</h4>
-                            <p class="video-desc">Proses evakuasi malam hari sarang tawon vespa affinis berukuran raksasa yang membahayakan warga sekitar.</p>
-                            <div class="video-meta">
-                                <span><i class="fa-regular fa-clock"></i> 3 Hari yang lalu</span>
-                                <div class="video-stats">
-                                    <span class="stat-item"><i class="fa-solid fa-eye"></i> 5.1K</span>
-                                    <span class="stat-item"><i class="fa-solid fa-heart"></i> 1.2K</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <!-- ========================================================================= -->
+<!-- GRAFIK LINE ARSIR PENANGANAN KEBAKARAN & NON-KEBAKARAN (HARI INI + 7 HARI) -->
+<!-- ========================================================================= -->
+<section aria-label="Informasi Grafik Penanganan Kebakaran dan Non-kebakaran">
+    <div class="beranda-section-heading-wrap">
+        <h2 class="beranda-section-heading">
+            <span class="beranda-section-heading-accent"></span>
+            <span>Grafik Penanganan Kejadian</span>
+        </h2>
+    </div>
+<section class="grafik-penanganan-card" aria-label="Informasi Grafik Penanganan Kebakaran dan Non-kebakaran">
+    <div class="grafik-header-top">
+        <div>
+            <h3 class="grafik-title-main">
+                <i class="fa-solid fa-chart-line" style="color:#dc2626;"></i>
+                <span>Grafik Kebakaran &amp; Non-kebakaran</span>
+            </h3>
+            <p class="grafik-subtitle">
+                Hari ini s/d 7 hari ke depan
+            </p>
+        </div>
+        
+        <div class="grafik-summary-pills">
+            <span class="grafik-pill-fire">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                <span>Kebakaran: <strong id="totalGrafikKebakaran">0</strong></span>
+            </span>
+            <span class="grafik-pill-nonfire">
+                <i class="fa-solid fa-shield-heart"></i>
+                <span>Non-kebakaran: <strong id="totalGrafikNonKebakaran">0</strong></span>
+            </span>
+        </div>
+    </div>
+    
+    <div class="grafik-canvas-box">
+        <canvas id="grafikPenangananCanvas"></canvas>
+    </div>
+</section>
 
             <!-- Informasi & Berita Terbaru Section -->
             <section class="news-section">
@@ -1924,6 +2915,190 @@ body.hide-bottom-nav .bottom-nav {
         </div>
     </div>
 
+<!-- ========================================================================= -->
+<!-- SIDEBAR / DRAWER KANAN: HALAMAN POS (MAPS & DAFTAR LIST CARD POS)        -->
+<!-- ========================================================================= -->
+<div id="posSidebarModal" class="modal-overlay hidden">
+    <div class="modal-card lg">
+        <!-- Navbar Atas Sidebar Pos (Model seperti Menu Lapor) -->
+        <div class="pos-sidebar-navbar">
+            <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
+                <div style="width:2.35rem; height:2.35rem; border-radius:0.65rem; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:#ffffff; flex-shrink:0;">
+                    <i class="fa-solid fa-house-fire"></i>
+                </div>
+                <div style="min-width:0;">
+                    <h3 style="font-weight:800; font-size:1.02rem; margin:0; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pos Pemadam &amp; Penyelamatan</h3>
+                    <p style="font-size:0.72rem; color:#fecaca; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Peta Lokasi GPS &amp; Daftar Pos Aktif</p>
+                </div>
+            </div>
+            <button type="button" onclick="closePosSidebar()" class="btn-modal-close" aria-label="Tutup" style="position:static; background:rgba(255,255,255,0.2); border:none; color:#ffffff; width:2.15rem; height:2.15rem; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <!-- Isi Sidebar Pos: Maps di atas, Daftar List Card Pos di bawah -->
+        <div class="pos-sidebar-body">
+            <div class="pos-map-card">
+    <div class="pos-map-header-bar">
+        <span style="font-size:0.78rem; font-weight:800; color:#0f172a;">
+            <i class="fa-solid fa-map-location-dot" style="color:#dc2626; margin-right:0.3rem;"></i> Peta Posisi Letak Pos
+        </span>
+        <div class="pos-map-status-group">
+            <span id="posSelectedLabel" style="font-size:0.7rem; font-weight:700; color:#64748b;">Klik kartu pos untuk fokus</span>
+            <button type="button" id="btnResetPosMap" class="btn-reset-pos-map hidden" onclick="resetPosMapSelection(event)" title="Tampilkan semua titik pos">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Reset</span>
+            </button>
+        </div>
+    </div>
+    <div id="posMapCanvas" class="pos-map-canvas"></div>
+</div>
+            
+            <div class="pos-list-heading">
+                <h4 class="pos-list-title">
+                    <i class="fa-solid fa-building-shield" style="color:#dc2626;"></i> Daftar Pos
+                </h4>
+                <span class="pos-count-pill" id="posCountBadge">0 Pos</span>
+            </div>
+            
+            <div id="posListContainer" style="display:flex; flex-direction:column; gap:0.75rem;">
+                <div style="text-align:center; padding:1.75rem 1rem; background:#ffffff; border-radius:1rem; border:1px solid #e2e8f0; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin fa-lg" style="color:#dc2626;"></i>
+                    <p style="margin-top:0.5rem; font-size:0.78rem; margin-bottom:0;">Memuat data pos...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- SIDEBAR / DRAWER KANAN: HALAMAN INFOGRAFIS PETA TITIK KEJADIAN           -->
+<!-- ========================================================================= -->
+<div id="infografisSidebarModal" class="modal-overlay hidden">
+    <div class="modal-card lg">
+        <!-- Navbar Atas Sidebar Infografis (Model seperti Menu Lapor) -->
+        <div class="infografis-sidebar-navbar">
+            <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
+                <div style="width:2.35rem; height:2.35rem; border-radius:0.65rem; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:#ffffff; flex-shrink:0;">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div style="min-width:0;">
+                    <h3 style="font-weight:800; font-size:1.02rem; margin:0; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Infografis Titik Kejadian</h3>
+                    <p style="font-size:0.72rem; color:#fecaca; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rekap Data &bull; Penangan Selesai &amp; Ditutup</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeInfografisSidebar()" class="btn-modal-close" aria-label="Tutup" style="position:static; background:rgba(255,255,255,0.2); border:none; color:#ffffff; width:2.15rem; height:2.15rem; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <!-- Isi Sidebar Infografis: Peta Diperbesar + Launcher Kategori di Bawah Kiri -->
+        <div class="infografis-sidebar-body">
+            <div class="info-map-shell">
+                <div class="info-map-header">
+                    <span style="font-size:0.8rem; font-weight:800; color:#0f172a;">
+                        <i class="fa-solid fa-map-location-dot" style="color:#dc2626; margin-right:0.3rem;"></i> Peta Titik Kejadian
+                    </span>
+                    <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                        <span id="infoCountBadge" class="pos-count-pill">0 Titik</span>
+                        <button type="button" id="btnResetInfografisMap" class="btn-reset-pos-map hidden" onclick="resetInfografisSelection(event)" title="Reset tampilan peta">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="info-map-stage">
+                    <div id="infografisMapCanvas" class="info-map-canvas"></div>
+                    
+                    <!-- Launcher Kategori di Sisi Bawah Kiri Peta (Max-Height <= Peta & Scrollable) -->
+                    <div class="info-cat-launcher-wrap">
+                        <button type="button" id="btnToggleInfoCatLauncher" class="info-cat-launcher-btn" onclick="toggleInfoCatLauncher(event)">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span id="infoLauncherBtnLabel">Kategori (0)</span>
+                            <i class="fa-solid fa-chevron-up" id="infoLauncherChevron" style="font-size:0.65rem;"></i>
+                        </button>
+                        
+                        <div id="infoCatLauncherPanel" class="info-cat-launcher-panel hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Pop Up Detail Card Kejadian (Muncul Saat Klik Tombol di Popup Marker) -->
+<div id="infografisDetailModal" class="modal-overlay hidden">
+    <div class="info-popup-card" onclick="event.stopPropagation()">
+        <div class="info-detail-hero">
+            <img id="infoPopupImg" src="" alt="Foto Kejadian" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+            <button type="button" onclick="closeInfografisDetailModal()" aria-label="Tutup Detail" style="position:absolute; top:0.75rem; right:0.75rem; z-index:10; width:2rem; height:2rem; border-radius:9999px; border:none; background:rgba(15,23,42,0.7); color:#ffffff; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="info-detail-hero-overlay">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.2rem; flex-wrap:wrap;">
+                    <span id="infoPopupBadgeKategori" style="background:#dc2626; color:#ffffff; font-size:0.68rem; font-weight:800; padding:0.2rem 0.6rem; border-radius:9999px;">-</span>
+                    <span id="infoPopupStatus" style="background:rgba(15,23,42,0.78); color:#fde68a; font-family:'JetBrains Mono',monospace; font-size:0.68rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:0.45rem;">-</span>
+                </div>
+                <div id="infoPopupNoId" style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:#e2e8f0;">No. ID: -</div>
+            </div>
+        </div>
+        
+        <div class="info-detail-scroll-body">
+            <div class="info-detail-row">
+                <div class="info-detail-icon"><i class="fa-solid fa-tag"></i></div>
+                <div>
+                    <span class="info-detail-label">Kategori</span>
+                    <span id="infoPopupKategori" class="info-detail-value">-</span>
+                </div>
+            </div>
+            
+            <div class="info-detail-row">
+                <div class="info-detail-icon"><i class="fa-solid fa-align-left"></i></div>
+                <div>
+                    <span class="info-detail-label">Deskripsi</span>
+                    <span id="infoPopupDeskripsi" class="info-detail-value" style="font-weight:600; color:#334155;">-</span>
+                </div>
+            </div>
+            
+            <div class="info-detail-row">
+                <div class="info-detail-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div>
+                    <span class="info-detail-label">Alamat</span>
+                    <span id="infoPopupAlamat" class="info-detail-value">-</span>
+                </div>
+            </div>
+            
+            <div class="info-detail-row">
+                <div class="info-detail-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                <div>
+                    <span class="info-detail-label">Tanggal</span>
+                    <span id="infoPopupTanggal" class="info-detail-value" style="font-family:'JetBrains Mono',monospace; font-size:0.78rem;">-</span>
+                </div>
+            </div>
+            
+            <div class="info-detail-row">
+                <div class="info-detail-icon"><i class="fa-solid fa-compass"></i></div>
+                <div>
+                    <span class="info-detail-label">GPS</span>
+                    <span id="infoPopupGps" class="info-detail-value" style="font-family:'JetBrains Mono',monospace; font-size:0.78rem;">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="infoPopupNavBar" class="info-popup-nav-bar">
+            <button type="button" id="btnInfoPopupPrev" class="info-popup-nav-btn" onclick="stepInfografisDetail(-1, event)">
+                <i class="fa-solid fa-chevron-left"></i>
+                <span>Sebelumnya</span>
+            </button>
+            <span id="infoPopupNavCounter" class="info-popup-nav-counter">1 / 1</span>
+            <button type="button" id="btnInfoPopupNext" class="info-popup-nav-btn" onclick="stepInfografisDetail(1, event)">
+                <span>Berikutnya</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
 
     <!-- Modal 1: SOS Emergency Call 112 -->
     <div id="emergencyModal" class="modal-overlay hidden">
@@ -2981,8 +4156,569 @@ function renderTrackingProgressView(inputKode, d) {
             openModal('siagaModal');
         }
 
+       // ==========================================
+        // HALAMAN INFOGRAFIS (PETA + OFFSET + POPUP)
+        // ==========================================
+        let infografisMapInstance = null;
+        let infografisMarkersById = {};
+        let infografisItemsCache = [];
+        let infografisCategoriesCache = [];
+        let infografisCategoryColorMap = {};
+        let infografisBounds = [];
+        let infografisSelectedId = null;
+        let infografisActiveCategory = "ALL";
+        let infografisPopupSiblingIds = [];
+        let infografisDisplayCoordsById = {};
+
+        const INFOGRAFIS_PALETTE = [
+            "#dc2626", // Merah
+            "#2563eb", // Biru
+            "#d97706", // Amber / Oranye
+            "#059669", // Emerald / Hijau
+            "#7c3aed", // Ungu
+            "#db2777", // Pink
+            "#0891b2", // Cyan
+            "#4f46e5", // Indigo
+            "#ea580c", // Deep Orange
+            "#0d9488", // Teal
+            "#be123c", // Rose
+            "#65a30d"  // Lime
+        ];
+
+        function rebuildCategoryColorMap(sheetCategories = [], rekapItems = []) {
+            const orderedCategories = [];
+            const seenLower = {};
+
+            function addCat(rawCat) {
+                const clean = rawCat ? String(rawCat).trim() : "";
+                if (!clean) return;
+                const key = clean.toLowerCase();
+                if (!seenLower[key]) {
+                    seenLower[key] = true;
+                    orderedCategories.push(clean);
+                }
+            }
+
+            // Prioritas urutan warna mengikuti data realtime dari sheet 'Kategori'
+            if (Array.isArray(sheetCategories)) {
+                sheetCategories.forEach(addCat);
+            }
+
+            // Tambahkan kategori dari Kolom F sheet 'Rekap Data' jika belum ada di sheet 'Kategori'
+            if (Array.isArray(rekapItems)) {
+                rekapItems.forEach(it => addCat(it && it.kategori));
+            }
+
+            const nextMap = {};
+            orderedCategories.forEach((cat, idx) => {
+                const lower = cat.toLowerCase();
+                if (lower.includes("kebakaran") || lower.includes("api")) {
+                    nextMap[lower] = idx === 0 ? "#dc2626" : INFOGRAFIS_PALETTE[idx % INFOGRAFIS_PALETTE.length];
+                } else {
+                    nextMap[lower] = INFOGRAFIS_PALETTE[idx % INFOGRAFIS_PALETTE.length];
+                }
+            });
+
+            infografisCategoryColorMap = nextMap;
+        }
+
+        function getCategoryPinColor(categoryName) {
+            const clean = String(categoryName || "Umum").trim();
+            const lower = clean.toLowerCase();
+
+            if (infografisCategoryColorMap[lower]) {
+                return infografisCategoryColorMap[lower];
+            }
+
+            // Jika kategori ada di sheet Kategori / Rekap Data tapi belum terpetakan, bangun ulang map
+            if (infografisCategoriesCache.length > 0 || infografisItemsCache.length > 0) {
+                rebuildCategoryColorMap(infografisCategoriesCache, infografisItemsCache);
+                if (infografisCategoryColorMap[lower]) {
+                    return infografisCategoryColorMap[lower];
+                }
+            }
+
+            let hash = 0;
+            for (let i = 0; i < lower.length; i++) {
+                hash = ((hash << 5) - hash) + lower.charCodeAt(i);
+                hash |= 0;
+            }
+            return INFOGRAFIS_PALETTE[Math.abs(hash) % INFOGRAFIS_PALETTE.length];
+        }
+
+        /**
+         * Hitung posisi tampilan marker agar titik yang sama atau beda tipis (<= ~6m)
+         * berdampingan dan hanya sedikit bersinggungan sehingga mudah diklik.
+         */
+        function computeDisplacedGeoEntries(geoEntries) {
+            const NEAR_THRESHOLD_DEG = 0.00006; // ~6 meter
+            const RADIUS_DEG = 0.000045;       // ~5 meter (berdampingan, bersinggungan tipis)
+            const clusters = [];
+
+            geoEntries.forEach(entry => {
+                let targetCluster = null;
+                for (let c = 0; c < clusters.length; c++) {
+                    const anchor = clusters[c].anchor;
+                    const dLat = Math.abs(entry.coords.lat - anchor.lat);
+                    const dLng = Math.abs(entry.coords.lng - anchor.lng);
+                    if (dLat <= NEAR_THRESHOLD_DEG && dLng <= NEAR_THRESHOLD_DEG) {
+                        targetCluster = clusters[c];
+                        break;
+                    }
+                }
+                if (!targetCluster) {
+                    targetCluster = {
+                        anchor: { lat: entry.coords.lat, lng: entry.coords.lng },
+                        members: []
+                    };
+                    clusters.push(targetCluster);
+                }
+                targetCluster.members.push(entry);
+            });
+
+            const displacedMap = {};
+            const siblingIdsMap = {};
+            const result = [];
+
+            clusters.forEach(cluster => {
+                const count = cluster.members.length;
+                const memberIds = cluster.members.map(m => m.item.id);
+
+                cluster.members.forEach((entry, idx) => {
+                    siblingIdsMap[entry.item.id] = memberIds;
+
+                    if (count === 1) {
+                        const pt = { lat: entry.coords.lat, lng: entry.coords.lng };
+                        displacedMap[entry.item.id] = pt;
+                        result.push({
+                            item: entry.item,
+                            rawCoords: entry.coords,
+                            displayCoords: pt,
+                            coLocatedCount: count
+                        });
+                    } else {
+                        const angle = (2 * Math.PI * idx) / count;
+                        const latScale = Math.max(0.25, Math.cos((cluster.anchor.lat * Math.PI) / 180));
+                        const dLat = RADIUS_DEG * Math.sin(angle);
+                        const dLng = (RADIUS_DEG * Math.cos(angle)) / latScale;
+                        const pt = {
+                            lat: cluster.anchor.lat + dLat,
+                            lng: cluster.anchor.lng + dLng
+                        };
+                        displacedMap[entry.item.id] = pt;
+                        result.push({
+                            item: entry.item,
+                            rawCoords: entry.coords,
+                            displayCoords: pt,
+                            coLocatedCount: count
+                        });
+                    }
+                });
+            });
+
+            return { result, displacedMap, siblingIdsMap };
+        }
+
         function openInfografisModal() {
-            openModal('infografisModal');
+            document.body.classList.add("hide-bottom-nav");
+            openModal("infografisSidebarModal");
+            loadInfografisRealtime();
+            if (infografisMapInstance) {
+                setTimeout(() => infografisMapInstance.invalidateSize(), 250);
+            }
+        }
+
+        function closeInfografisSidebar() {
+            closeInfografisDetailModal();
+            closeModal("infografisSidebarModal");
+            const anySidebarOpen =
+                (document.getElementById("trackingSidebarModal") && !document.getElementById("trackingSidebarModal").classList.contains("hidden")) ||
+                (document.getElementById("ticketSidebarModal") && !document.getElementById("ticketSidebarModal").classList.contains("hidden")) ||
+                (document.getElementById("posSidebarModal") && !document.getElementById("posSidebarModal").classList.contains("hidden"));
+            if (!anySidebarOpen) {
+                document.body.classList.remove("hide-bottom-nav");
+            }
+        }
+
+        function updateInfografisPopupNavControls(currentItemId) {
+            const navBar = document.getElementById("infoPopupNavBar");
+            const btnPrev = document.getElementById("btnInfoPopupPrev");
+            const btnNext = document.getElementById("btnInfoPopupNext");
+            const counterEl = document.getElementById("infoPopupNavCounter");
+
+            const sameSpotIds = Array.isArray(infografisPopupSiblingIds) ? infografisPopupSiblingIds : [];
+            const poolIds = sameSpotIds.length > 1
+                ? sameSpotIds
+                : Object.keys(infografisMarkersById);
+
+            const idx = poolIds.indexOf(currentItemId);
+            if (!navBar) return;
+
+            if (poolIds.length <= 1 || idx === -1) {
+                navBar.style.display = "none";
+                return;
+            }
+
+            navBar.style.display = "flex";
+            const modeLabel = sameSpotIds.length > 1 ? "Titik Sama" : "Semua Titik";
+            if (counterEl) {
+                counterEl.textContent = `${idx + 1} / ${poolIds.length} (${modeLabel})`;
+            }
+            if (btnPrev) btnPrev.disabled = idx <= 0;
+            if (btnNext) btnNext.disabled = idx >= poolIds.length - 1;
+        }
+
+        function stepInfografisDetail(delta, e) {
+            if (e) e.stopPropagation();
+            if (!infografisSelectedId) return;
+
+            const sameSpotIds = Array.isArray(infografisPopupSiblingIds) ? infografisPopupSiblingIds : [];
+            const poolIds = sameSpotIds.length > 1
+                ? sameSpotIds
+                : Object.keys(infografisMarkersById);
+
+            const currentIdx = poolIds.indexOf(infografisSelectedId);
+            const targetIdx = currentIdx + delta;
+            if (targetIdx < 0 || targetIdx >= poolIds.length) return;
+
+            const nextId = poolIds[targetIdx];
+            openInfografisDetailCardById(nextId, true);
+        }
+
+        function openInfografisDetailCardById(itemId, focusMarker = false) {
+            const item = infografisItemsCache.find(it => it.id === itemId);
+            if (!item) return;
+
+            infografisSelectedId = itemId;
+            setInfografisResetVisible(true);
+            highlightInfografisMarker(itemId);
+
+            if (focusMarker && infografisMapInstance) {
+                const dispPt = infografisDisplayCoordsById[itemId];
+                if (dispPt) {
+                    infografisMapInstance.setView([dispPt.lat, dispPt.lng], Math.max(infografisMapInstance.getZoom(), 16), { animate: true });
+                }
+                const marker = infografisMarkersById[itemId];
+                if (marker && marker.openPopup) {
+                    marker.openPopup();
+                }
+            }
+
+            const fotoUrl = normalizeDriveImageUrl(item.foto);
+            const imgEl = document.getElementById("infoPopupImg");
+            if (imgEl) {
+                if (fotoUrl) {
+                    imgEl.style.display = "block";
+                    imgEl.src = fotoUrl;
+                } else {
+                    imgEl.style.display = "none";
+                    imgEl.src = "";
+                }
+            }
+
+            const pinColor = getCategoryPinColor(item.kategori);
+            const badgeKat = document.getElementById("infoPopupBadgeKategori");
+            if (badgeKat) {
+                badgeKat.textContent = item.kategori || "Kejadian";
+                badgeKat.style.background = pinColor;
+            }
+
+            const statusEl = document.getElementById("infoPopupStatus");
+            if (statusEl) statusEl.textContent = item.status || "-";
+
+            const noIdEl = document.getElementById("infoPopupNoId");
+            if (noIdEl) noIdEl.textContent = `No. ID: ${item.noId || "-"}`;
+
+            const katEl = document.getElementById("infoPopupKategori");
+            if (katEl) katEl.textContent = item.kategori || "-";
+
+            const descEl = document.getElementById("infoPopupDeskripsi");
+            if (descEl) descEl.textContent = item.deskripsi || "-";
+
+            const addrEl = document.getElementById("infoPopupAlamat");
+            if (addrEl) addrEl.textContent = item.alamat || "-";
+
+            const tglEl = document.getElementById("infoPopupTanggal");
+            if (tglEl) tglEl.textContent = item.tanggal || "-";
+
+            const gpsEl = document.getElementById("infoPopupGps");
+            if (gpsEl) gpsEl.textContent = item.gps && String(item.gps).trim() !== "" ? item.gps : "-";
+
+            updateInfografisPopupNavControls(itemId);
+
+            const detailModal = document.getElementById("infografisDetailModal");
+            if (detailModal) {
+                detailModal.classList.remove("hidden");
+            }
+        }
+
+        function closeInfografisDetailModal() {
+            const detailModal = document.getElementById("infografisDetailModal");
+            if (detailModal) {
+                detailModal.classList.add("hidden");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const detailOverlay = document.getElementById("infografisDetailModal");
+            if (detailOverlay) {
+                detailOverlay.addEventListener("click", () => closeInfografisDetailModal());
+            }
+        });
+
+        function toggleInfoCatLauncher(e) {
+            if (e) e.stopPropagation();
+            const panel = document.getElementById("infoCatLauncherPanel");
+            const chevron = document.getElementById("infoLauncherChevron");
+            if (!panel) return;
+            const willOpen = panel.classList.contains("hidden");
+            if (willOpen) {
+                panel.classList.remove("hidden");
+                if (chevron) chevron.className = "fa-solid fa-chevron-down";
+            } else {
+                panel.classList.add("hidden");
+                if (chevron) chevron.className = "fa-solid fa-chevron-up";
+            }
+        }
+
+        function filterInfografisByCategory(categoryKey, e) {
+            if (e) e.stopPropagation();
+            infografisActiveCategory = categoryKey || "ALL";
+            infografisSelectedId = null;
+
+            const panel = document.getElementById("infoCatLauncherPanel");
+            const chevron = document.getElementById("infoLauncherChevron");
+            if (panel) panel.classList.add("hidden");
+            if (chevron) chevron.className = "fa-solid fa-chevron-up";
+
+            setInfografisResetVisible(infografisActiveCategory !== "ALL");
+            renderInfografisMapAndLauncher(infografisItemsCache);
+        }
+
+        function setInfografisResetVisible(visible) {
+            const btn = document.getElementById("btnResetInfografisMap");
+            if (!btn) return;
+            if (visible) btn.classList.remove("hidden");
+            else btn.classList.add("hidden");
+        }
+
+        function highlightInfografisMarker(itemId) {
+            Object.entries(infografisMarkersById).forEach(([id, marker]) => {
+                const el = marker.getElement ? marker.getElement() : null;
+                const pin = el ? el.querySelector(".info-marker-pin") : null;
+                if (pin) {
+                    if (id === itemId) pin.classList.add("selected-pin");
+                    else pin.classList.remove("selected-pin");
+                }
+            });
+        }
+
+        function resetInfografisSelection(e) {
+            if (e) e.stopPropagation();
+            infografisSelectedId = null;
+            infografisActiveCategory = "ALL";
+            infografisPopupSiblingIds = [];
+            setInfografisResetVisible(false);
+            closeInfografisDetailModal();
+            renderInfografisMapAndLauncher(infografisItemsCache);
+        }
+
+        function buildCategoryLauncherPanel(allItems) {
+            const panel = document.getElementById("infoCatLauncherPanel");
+            const btnLabel = document.getElementById("infoLauncherBtnLabel");
+            if (!panel) return;
+
+            rebuildCategoryColorMap(infografisCategoriesCache, allItems);
+
+            const countsMap = {};
+            allItems.forEach(it => {
+                const cat = (it.kategori && String(it.kategori).trim()) ? String(it.kategori).trim() : "Kejadian";
+                countsMap[cat] = (countsMap[cat] || 0) + 1;
+            });
+
+            // Urutkan kategori sesuai sheet Kategori terlebih dahulu, lalu sisanya dari Rekap Data
+            const orderedCatNames = [];
+            const seenCat = {};
+
+            infografisCategoriesCache.forEach(cat => {
+                const clean = String(cat || "").trim();
+                if (clean && !seenCat[clean.toLowerCase()]) {
+                    seenCat[clean.toLowerCase()] = true;
+                    orderedCatNames.push(clean);
+                }
+            });
+
+            Object.keys(countsMap).forEach(cat => {
+                if (!seenCat[cat.toLowerCase()]) {
+                    seenCat[cat.toLowerCase()] = true;
+                    orderedCatNames.push(cat);
+                }
+            });
+
+            if (btnLabel) {
+                btnLabel.textContent = infografisActiveCategory === "ALL"
+                    ? `Kategori (${allItems.length})`
+                    : `${infografisActiveCategory} (${countsMap[infografisActiveCategory] || 0})`;
+            }
+
+            const allActiveClass = infografisActiveCategory === "ALL" ? "active" : "";
+            let html = `
+                <button type="button" class="info-cat-chip-btn ${allActiveClass}" onclick="filterInfografisByCategory('ALL', event)">
+                    <span style="display:flex; align-items:center; gap:0.45rem; min-width:0;">
+                        <span class="info-cat-dot" style="background:#0f172a;"></span>
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Semua Kategori</span>
+                    </span>
+                    <span class="info-cat-total-badge">${allItems.length}</span>
+                </button>
+            `;
+
+            orderedCatNames.forEach(cat => {
+                const total = countsMap[cat] || 0;
+                const color = getCategoryPinColor(cat);
+                const isAct = infografisActiveCategory.toLowerCase() === cat.toLowerCase();
+                html += `
+                    <button type="button" class="info-cat-chip-btn ${isAct ? 'active' : ''}" onclick="filterInfografisByCategory('${escapeHtmlAttr(cat)}', event)">
+                        <span style="display:flex; align-items:center; gap:0.45rem; min-width:0;">
+                            <span class="info-cat-dot" style="background:${color};"></span>
+                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlText(cat)}</span>
+                        </span>
+                        <span class="info-cat-total-badge">${total}</span>
+                    </button>
+                `;
+            });
+
+            panel.innerHTML = html;
+        }
+
+        function renderInfografisMapAndLauncher(allItems) {
+            const validItems = Array.isArray(allItems) ? allItems : [];
+            infografisItemsCache = validItems;
+
+            buildCategoryLauncherPanel(validItems);
+
+            const filteredItems = infografisActiveCategory === "ALL"
+                ? validItems
+                : validItems.filter(it => String(it.kategori || "").trim().toLowerCase() === infografisActiveCategory.toLowerCase());
+
+            const countBadge = document.getElementById("infoCountBadge");
+            if (countBadge) {
+                countBadge.textContent = `${filteredItems.length} Titik`;
+            }
+
+            if (infografisMapInstance) {
+                infografisMapInstance.remove();
+                infografisMapInstance = null;
+            }
+            infografisMarkersById = {};
+            infografisBounds = [];
+            infografisDisplayCoordsById = {};
+
+            if (typeof L === "undefined") return;
+
+            const rawGeoEntries = filteredItems
+                .map(it => ({ item: it, coords: parseCoordinatesFromGps(it.gps) }))
+                .filter(entry => entry.coords !== null);
+
+            const { result: displacedEntries, displacedMap, siblingIdsMap } = computeDisplacedGeoEntries(rawGeoEntries);
+            infografisDisplayCoordsById = displacedMap;
+
+            const defaultCenter = displacedEntries.length > 0
+                ? [displacedEntries[0].displayCoords.lat, displacedEntries[0].displayCoords.lng]
+                : [5.54829, 95.32375];
+
+            infografisMapInstance = L.map("infografisMapCanvas").setView(defaultCenter, displacedEntries.length > 0 ? 12 : 6);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap"
+            }).addTo(infografisMapInstance);
+
+            displacedEntries.forEach(({ item, displayCoords, coLocatedCount }) => {
+                const pinColor = getCategoryPinColor(item.kategori);
+                const selectedClass = item.id === infografisSelectedId ? "selected-pin" : "";
+
+                const icon = L.divIcon({
+                    className: "",
+                    html: `<div class="info-marker-pin ${selectedClass}" style="--pin-color: ${pinColor};"><i class="fa-solid fa-fire-flame-curved"></i></div>`,
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                });
+
+                const clusterNote = coLocatedCount > 1
+                    ? `<div style="color:#d97706; font-size:10.5px; font-weight:700; margin-top:0.15rem;"><i class="fa-solid fa-layer-group"></i> ${coLocatedCount} kejadian berdekatan</div>`
+                    : "";
+
+                const popupContent = `
+                    <div style="min-width:170px; font-size:12px; line-height:1.4;">
+                        <div style="font-weight:800; color:${pinColor};">${escapeHtmlText(item.kategori)}</div>
+                        <div style="color:#0f172a; font-weight:700; margin:0.15rem 0;">${escapeHtmlText(item.alamat)}</div>
+                        <div style="color:#64748b; font-size:11px;">${escapeHtmlText(item.status)}</div>
+                        ${clusterNote}
+                        <button type="button" class="btn-popup-detail-card" onclick="openInfografisDetailCardById('${escapeHtmlAttr(item.id)}', false)">
+                            <i class="fa-solid fa-id-card"></i>
+                            <span>Lihat Detail Card</span>
+                        </button>
+                    </div>
+                `;
+
+                const marker = L.marker([displayCoords.lat, displayCoords.lng], { icon })
+                    .addTo(infografisMapInstance)
+                    .bindPopup(popupContent);
+
+                marker.on("click", () => {
+                    infografisSelectedId = item.id;
+                    infografisPopupSiblingIds = siblingIdsMap[item.id] || [item.id];
+                    setInfografisResetVisible(true);
+                    highlightInfografisMarker(item.id);
+                });
+
+                infografisMarkersById[item.id] = marker;
+                infografisBounds.push([displayCoords.lat, displayCoords.lng]);
+            });
+
+            if (infografisBounds.length > 1) {
+                infografisMapInstance.fitBounds(infografisBounds, { padding: [28, 28] });
+            }
+
+            setTimeout(() => {
+                if (infografisMapInstance) infografisMapInstance.invalidateSize();
+            }, 200);
+        }
+
+        async function loadInfografisRealtime() {
+            if (infografisItemsCache.length > 0) {
+                renderInfografisMapAndLauncher(infografisItemsCache);
+            }
+
+            try {
+                const ts = Date.now();
+                const [rekapRes, katRes] = await Promise.allSettled([
+                    fetch(`${GAS_NEWS_URL}?action=getInfografisRekap&_t=${ts}`, { cache: "no-store" }),
+                    fetch(`${GAS_NEWS_URL}?action=getKategori&_t=${ts}`, { cache: "no-store" })
+                ]);
+
+                if (katRes.status === "fulfilled" && katRes.value.ok) {
+                    const katJson = await katRes.value.json();
+                    if (katJson && katJson.status === "success" && Array.isArray(katJson.data)) {
+                        infografisCategoriesCache = katJson.data;
+                    }
+                }
+
+                if (rekapRes.status === "fulfilled" && rekapRes.value.ok) {
+                    const rekapJson = await rekapRes.value.json();
+                    if (rekapJson && rekapJson.status === "success" && Array.isArray(rekapJson.data)) {
+                        rebuildCategoryColorMap(infografisCategoriesCache, rekapJson.data);
+                        renderInfografisMapAndLauncher(rekapJson.data);
+                    } else if (infografisItemsCache.length === 0) {
+                        showToast(rekapJson.message || "Gagal memuat data infografis.", "error");
+                    }
+                } else if (infografisItemsCache.length === 0) {
+                    showToast("Gagal menghubungi server data Rekap Data.", "error");
+                }
+            } catch (err) {
+                console.error("Gagal memuat data infografis:", err);
+                if (infografisItemsCache.length === 0) {
+                    showToast("Gagal menghubungi server data Rekap Data.", "error");
+                }
+            }
         }
 
         function openEdukasiModal() {
@@ -3810,6 +5546,414 @@ async function shareCurrentNewsDetail() {
     
     return str;
 }
+
+// ==========================================
+// HALAMAN POS (SIDEBAR + MAPS + LIST CARD)
+// ==========================================
+let posMapInstance = null;
+let posMarkersById = {};
+let posItemsCache = [];
+let posAllBounds = [];
+let posDefaultCenter = [5.54829, 95.32375];
+let posDefaultZoom = 12;
+
+function setPosResetButtonVisible(visible) {
+    const btn = document.getElementById("btnResetPosMap");
+    if (!btn) return;
+    if (visible) {
+        btn.classList.remove("hidden");
+    } else {
+        btn.classList.add("hidden");
+    }
+}
+
+function openPosSidebar() {
+    document.body.classList.add("hide-bottom-nav");
+    openModal("posSidebarModal");
+    loadPosRealtime();
+    if (posMapInstance) {
+        setTimeout(() => posMapInstance.invalidateSize(), 250);
+    }
+}
+
+function closePosSidebar() {
+    closeModal("posSidebarModal");
+    const anySidebarOpen =
+        (document.getElementById("trackingSidebarModal") && !document.getElementById("trackingSidebarModal").classList.contains("hidden")) ||
+        (document.getElementById("ticketSidebarModal") && !document.getElementById("ticketSidebarModal").classList.contains("hidden"));
+    if (!anySidebarOpen) {
+        document.body.classList.remove("hide-bottom-nav");
+    }
+}
+
+function focusPosOnMap(posId, lat, lng, namaPos) {
+    document.querySelectorAll("#posListContainer .pos-card-item").forEach(el => {
+        el.classList.remove("active-pos");
+    });
+    const activeCard = document.querySelector(`#posListContainer .pos-card-item[data-pos-id="${CSS.escape(posId)}"]`);
+    if (activeCard) {
+        activeCard.classList.add("active-pos");
+    }
+    
+    const labelEl = document.getElementById("posSelectedLabel");
+    if (labelEl) {
+        labelEl.textContent = namaPos || posId;
+        labelEl.style.color = "#b91c1c";
+    }
+    
+    setPosResetButtonVisible(true);
+    
+    if (!isNaN(lat) && !isNaN(lng) && posMapInstance) {
+        posMapInstance.setView([lat, lng], 15, { animate: true });
+        const marker = posMarkersById[posId];
+        if (marker) {
+            marker.openPopup();
+        }
+    }
+}
+
+function resetPosMapSelection(e) {
+    if (e) e.stopPropagation();
+    
+    document.querySelectorAll("#posListContainer .pos-card-item").forEach(el => {
+        el.classList.remove("active-pos");
+    });
+    
+    const labelEl = document.getElementById("posSelectedLabel");
+    if (labelEl) {
+        labelEl.textContent = "Klik kartu pos untuk fokus";
+        labelEl.style.color = "#64748b";
+    }
+    
+    setPosResetButtonVisible(false);
+    
+    Object.values(posMarkersById).forEach(marker => {
+        if (marker && marker.closePopup) {
+            marker.closePopup();
+        }
+    });
+    
+    if (posMapInstance) {
+        if (Array.isArray(posAllBounds) && posAllBounds.length > 1) {
+            posMapInstance.fitBounds(posAllBounds, { padding: [24, 24], animate: true });
+        } else {
+            posMapInstance.setView(posDefaultCenter, posDefaultZoom, { animate: true });
+        }
+        setTimeout(() => {
+            if (posMapInstance) posMapInstance.invalidateSize();
+        }, 200);
+    }
+}
+
+function renderPosMapAndCards(posList) {
+    const listContainer = document.getElementById("posListContainer");
+    const countBadge = document.getElementById("posCountBadge");
+    if (!listContainer) return;
+    
+    const validItems = Array.isArray(posList) ? posList : [];
+    posItemsCache = validItems;
+    
+    if (countBadge) {
+        countBadge.textContent = `${validItems.length} Pos`;
+    }
+    
+    if (validItems.length === 0) {
+        listContainer.innerHTML = `
+                    <div style="text-align:center; padding:1.75rem 1rem; background:#ffffff; border-radius:1rem; border:1px dashed #cbd5e1; color:#64748b;">
+                        <i class="fa-solid fa-building-circle-xmark fa-lg" style="color:#94a3b8; margin-bottom:0.45rem;"></i>
+                        <p style="font-weight:700; font-size:0.82rem; color:#334155; margin:0;">Data pada sheet Pos belum tersedia.</p>
+                    </div>
+                `;
+    } else {
+        listContainer.innerHTML = "";
+        validItems.forEach((item) => {
+            const coords = parseCoordinatesFromGps(item.gps);
+            const latVal = coords ? coords.lat : NaN;
+            const lngVal = coords ? coords.lng : NaN;
+            
+            const cardHtml = `
+                        <div class="pos-card-item"
+                             data-pos-id="${escapeHtmlAttr(item.posId)}"
+                             onclick="focusPosOnMap('${escapeHtmlAttr(item.posId)}', ${latVal}, ${lngVal}, '${escapeHtmlAttr(item.namaPos)}')">
+                            <div class="pos-card-top">
+                                <span class="pos-id-badge"><i class="fa-solid fa-hashtag"></i> ${escapeHtmlText(item.posId)}</span>
+                                <span style="font-size:0.7rem; font-weight:700; color:${coords ? '#059669' : '#94a3b8'};">
+                                    <i class="fa-solid ${coords ? 'fa-location-dot' : 'fa-location-crosshairs'}"></i> ${coords ? 'GPS Aktif' : 'Tanpa GPS'}
+                                </span>
+                            </div>
+                            <h5 class="pos-name-title">${escapeHtmlText(item.namaPos)}</h5>
+                            <p class="pos-meta-line"><i class="fa-solid fa-map-pin"></i> <span>${escapeHtmlText(item.alamatPos)}</span></p>
+                            <p class="pos-meta-line"><i class="fa-solid fa-user-shield"></i> <span>PJ: <b>${escapeHtmlText(item.penanggungJawab)}</b></span></p>
+                            ${item.gps ? `<p class="pos-meta-line" style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:#64748b;"><i class="fa-solid fa-compass"></i> <span>${escapeHtmlText(item.gps)}</span></p>` : ""}
+                        </div>
+                    `;
+            listContainer.insertAdjacentHTML("beforeend", cardHtml);
+        });
+    }
+    
+    setPosResetButtonVisible(false);
+    const labelEl = document.getElementById("posSelectedLabel");
+    if (labelEl) {
+        labelEl.textContent = "Klik kartu pos untuk fokus";
+        labelEl.style.color = "#64748b";
+    }
+    
+    if (posMapInstance) {
+        posMapInstance.remove();
+        posMapInstance = null;
+    }
+    posMarkersById = {};
+    posAllBounds = [];
+    
+    if (typeof L === "undefined") return;
+    
+    const geoPoints = validItems
+        .map(it => ({ item: it, coords: parseCoordinatesFromGps(it.gps) }))
+        .filter(entry => entry.coords !== null);
+    
+    posDefaultCenter = geoPoints.length > 0 ?
+        [geoPoints[0].coords.lat, geoPoints[0].coords.lng] :
+        [5.54829, 95.32375];
+    posDefaultZoom = geoPoints.length > 0 ? 12 : 6;
+    
+    posMapInstance = L.map("posMapCanvas").setView(posDefaultCenter, posDefaultZoom);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(posMapInstance);
+    
+    if (geoPoints.length > 0) {
+        geoPoints.forEach(({ item, coords }) => {
+            const marker = L.marker([coords.lat, coords.lng])
+                .addTo(posMapInstance)
+                .bindPopup(`
+                            <div style="font-size:12px; line-height:1.4;">
+                                <b>${escapeHtmlText(item.namaPos)}</b> <span style="color:#dc2626;">(${escapeHtmlText(item.posId)})</span><br>
+                                <span>${escapeHtmlText(item.alamatPos)}</span><br>
+                                <small><b>PJ:</b> ${escapeHtmlText(item.penanggungJawab)}</small>
+                            </div>
+                        `);
+            posMarkersById[item.posId] = marker;
+            posAllBounds.push([coords.lat, coords.lng]);
+        });
+        
+        if (posAllBounds.length > 1) {
+            posMapInstance.fitBounds(posAllBounds, { padding: [24, 24] });
+        }
+    }
+    
+    setTimeout(() => {
+        if (posMapInstance) posMapInstance.invalidateSize();
+    }, 200);
+}
+
+async function loadPosRealtime() {
+    const listContainer = document.getElementById("posListContainer");
+    if (posItemsCache.length > 0) {
+        renderPosMapAndCards(posItemsCache);
+    }
+    
+    try {
+        const url = `${GAS_NEWS_URL}?action=getPos&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const result = await res.json();
+        
+        if (result.status === "success" && Array.isArray(result.data)) {
+            renderPosMapAndCards(result.data);
+        } else if (posItemsCache.length === 0 && listContainer) {
+            listContainer.innerHTML = `
+                        <div style="text-align:center; padding:1.75rem 1rem; background:#ffffff; border-radius:1rem; border:1px solid #fecaca; color:#991b1b; font-size:0.8rem;">
+                            ${escapeHtmlText(result.message || "Gagal memuat data sheet Pos.")}
+                        </div>
+                    `;
+        }
+    } catch (err) {
+        console.error("Gagal memuat sheet Pos:", err);
+        if (posItemsCache.length === 0 && listContainer) {
+            listContainer.innerHTML = `
+                        <div style="text-align:center; padding:1.75rem 1rem; background:#ffffff; border-radius:1rem; border:1px solid #fecaca; color:#991b1b; font-size:0.8rem;">
+                            Gagal menghubungi server data Pos.
+                        </div>
+                    `;
+        }
+    }
+}
+
+// ==========================================
+        // GRAFIK LINE ARSIR PENANGANAN (HARI INI + 7 HARI)
+        // ==========================================
+        let grafikPenangananChartInstance = null;
+        let grafikPenangananCache = null;
+
+        function createHatchPattern(ctx, strokeColor, bgColor) {
+            const pCanvas = document.createElement("canvas");
+            pCanvas.width = 12;
+            pCanvas.height = 12;
+            const pCtx = pCanvas.getContext("2d");
+
+            pCtx.fillStyle = bgColor;
+            pCtx.fillRect(0, 0, 12, 12);
+
+            pCtx.strokeStyle = strokeColor;
+            pCtx.lineWidth = 1.6;
+            pCtx.beginPath();
+            pCtx.moveTo(-3, 12);
+            pCtx.lineTo(12, -3);
+            pCtx.moveTo(0, 15);
+            pCtx.lineTo(15, 0);
+            pCtx.stroke();
+
+            return ctx.createPattern(pCanvas, "repeat");
+        }
+
+        function renderGrafikPenangananLineArsir(payload) {
+            const canvas = document.getElementById("grafikPenangananCanvas");
+            if (!canvas || typeof Chart === "undefined") return;
+
+            const days = Array.isArray(payload && payload.days) ? payload.days : [];
+            const totalKeb = Number(payload && payload.totalKebakaran ? payload.totalKebakaran : 0);
+            const totalNon = Number(payload && payload.totalNonKebakaran ? payload.totalNonKebakaran : 0);
+
+            const elKeb = document.getElementById("totalGrafikKebakaran");
+            const elNon = document.getElementById("totalGrafikNonKebakaran");
+            if (elKeb) elKeb.textContent = String(totalKeb);
+            if (elNon) elNon.textContent = String(totalNon);
+
+            const labels = days.map(d => d.label);
+            const dataKebakaran = days.map(d => Number(d.kebakaran || 0));
+            const dataNonKebakaran = days.map(d => Number(d.nonKebakaran || 0));
+
+            const ctx = canvas.getContext("2d");
+
+            const fireGrad = ctx.createLinearGradient(0, 0, 0, 230);
+            fireGrad.addColorStop(0, "rgba(220, 38, 38, 0.28)");
+            fireGrad.addColorStop(1, "rgba(220, 38, 38, 0.02)");
+
+            const nonFireGrad = ctx.createLinearGradient(0, 0, 0, 230);
+            nonFireGrad.addColorStop(0, "rgba(37, 99, 235, 0.24)");
+            nonFireGrad.addColorStop(1, "rgba(37, 99, 235, 0.02)");
+
+            const fireHatch = createHatchPattern(ctx, "rgba(220, 38, 38, 0.35)", "rgba(254, 226, 226, 0.28)");
+            const nonFireHatch = createHatchPattern(ctx, "rgba(37, 99, 235, 0.32)", "rgba(219, 234, 254, 0.25)");
+
+            if (grafikPenangananChartInstance) {
+                grafikPenangananChartInstance.destroy();
+                grafikPenangananChartInstance = null;
+            }
+
+            grafikPenangananChartInstance = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Kebakaran",
+                            data: dataKebakaran,
+                            borderColor: "#dc2626",
+                            backgroundColor: fireHatch || fireGrad,
+                            borderWidth: 2.6,
+                            tension: 0.42,
+                            fill: true,
+                            pointRadius: 4,
+                            pointHoverRadius: 6.5,
+                            pointBackgroundColor: "#ffffff",
+                            pointBorderColor: "#dc2626",
+                            pointBorderWidth: 2.4
+                        },
+                        {
+                            label: "Non-kebakaran",
+                            data: dataNonKebakaran,
+                            borderColor: "#2563eb",
+                            backgroundColor: nonFireHatch || nonFireGrad,
+                            borderWidth: 2.6,
+                            tension: 0.42,
+                            fill: true,
+                            pointRadius: 4,
+                            pointHoverRadius: 6.5,
+                            pointBackgroundColor: "#ffffff",
+                            pointBorderColor: "#2563eb",
+                            pointBorderWidth: 2.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    animation: {
+                        duration: 850,
+                        easing: "easeOutQuart"
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "end",
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                font: {
+                                    size: 11,
+                                    weight: "700"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.92)",
+                            titleFont: { size: 12, weight: "700" },
+                            bodyFont: { size: 11 },
+                            padding: 10,
+                            cornerRadius: 10
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 10.5, weight: "600" },
+                                color: "#475569"
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0,
+                                font: { size: 10.5, weight: "600" },
+                                color: "#475569"
+                            },
+                            grid: {
+                                color: "rgba(148, 163, 184, 0.18)"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadGrafikPenangananRealtime() {
+            if (grafikPenangananCache) {
+                renderGrafikPenangananLineArsir(grafikPenangananCache);
+            }
+
+            try {
+                const url = `${GAS_NEWS_URL}?action=getGrafikPenanganan&_t=${Date.now()}`;
+                const res = await fetch(url, { cache: "no-store" });
+                const result = await res.json();
+
+                if (result && result.status === "success" && result.data) {
+                    grafikPenangananCache = result.data;
+                    renderGrafikPenangananLineArsir(result.data);
+                }
+            } catch (err) {
+                console.error("Gagal memuat grafik penanganan:", err);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadGrafikPenangananRealtime();
+        });
     </script>
 </body>
 </html>
