@@ -5213,6 +5213,80 @@ function renderTrackingProgressView(inputKode, d) {
             };
         }
 
+        // ==========================================
+        // DEEP-LINK SHARE BERITA (BUKA DETAIL OTOMATIS)
+        // ==========================================
+        let pendingSharedBeritaId = null;
+        let sharedBeritaOpened = false;
+
+        function extractSharedBeritaParam() {
+            if (sharedBeritaOpened) return null;
+            if (pendingSharedBeritaId) return pendingSharedBeritaId;
+
+            try {
+                const urlObj = new URL(window.location.href);
+                const params = urlObj.searchParams;
+                const keys = ["berita", "beritaId", "news", "newsId", "artikel", "id", "noId"];
+
+                for (let i = 0; i < keys.length; i++) {
+                    const val = params.get(keys[i]);
+                    if (val && String(val).trim() !== "") {
+                        pendingSharedBeritaId = decodeURIComponent(String(val).trim());
+                        return pendingSharedBeritaId;
+                    }
+                }
+
+                const hash = window.location.hash || "";
+                const hashMatch = hash.match(/(?:berita|news|artikel|id)[=\/]([^&\s]+)/i);
+                if (hashMatch && hashMatch[1]) {
+                    pendingSharedBeritaId = decodeURIComponent(hashMatch[1].trim());
+                    return pendingSharedBeritaId;
+                }
+            } catch (err) {
+                console.warn("Gagal membaca parameter link share berita:", err);
+            }
+
+            return null;
+        }
+
+        function findMatchingBeritaId(targetId) {
+            if (!targetId || !newsData || typeof newsData !== "object") return null;
+            const needle = String(targetId).trim().toLowerCase();
+
+            if (newsData[targetId]) return targetId;
+
+            const entries = Object.entries(newsData);
+            for (let i = 0; i < entries.length; i++) {
+                const [key, item] = entries[i];
+                if (!item) continue;
+                const candidates = [key, item.id, item.beritaId, item.noId, item.slug, item.judul];
+                if (candidates.some(c => c && String(c).trim().toLowerCase() === needle)) {
+                    return key;
+                }
+            }
+            return null;
+        }
+
+        function tryOpenSharedBeritaDetail() {
+            if (sharedBeritaOpened) return false;
+            const targetId = extractSharedBeritaParam();
+            if (!targetId) return false;
+
+            const matchedKey = findMatchingBeritaId(targetId);
+            if (!matchedKey) return false;
+
+            sharedBeritaOpened = true;
+            pendingSharedBeritaId = null;
+
+            setTimeout(() => {
+                openNewsDetail(matchedKey);
+            }, 150);
+
+            return true;
+        }
+
+        extractSharedBeritaParam();
+
         async function loadBeritaRealtime() {
             const feedContainer = document.getElementById('newsFeedList');
             const heroContainer = document.getElementById('detikHeroContainer');
@@ -5390,6 +5464,9 @@ function renderTrackingProgressView(inputKode, d) {
                             feedContainer.appendChild(card);
                         });
                     }
+
+                    // Buka otomatis modal detail jika halaman diakses lewat link share berita
+                    tryOpenSharedBeritaDetail();
                     
                 } else {
                     const emptyMsg = `<div style="text-align:center; padding: 2rem; color:#64748b;">Belum ada berita atau informasi yang dipublikasikan.</div>`;
@@ -5410,10 +5487,32 @@ function renderTrackingProgressView(inputKode, d) {
 // ==========================================
 let activeNewsDetailItem = null;
 
+function buildBeritaShareUrl(item) {
+    try {
+        const url = new URL(window.location.href);
+        const shareId = (item && (item.id || item.beritaId || item.noId)) ? String(item.id || item.beritaId || item.noId).trim() : "";
+        if (shareId) {
+            url.searchParams.set("berita", shareId);
+        }
+        return url.toString();
+    } catch (_) {
+        return window.location.href;
+    }
+}
+
 function openNewsDetail(id) {
-    const data = newsData[id];
+    const resolvedId = findMatchingBeritaId(id) || id;
+    const data = newsData[resolvedId];
     if (!data) return;
     activeNewsDetailItem = data;
+
+    try {
+        const nextUrl = new URL(window.location.href);
+        if (data.id) {
+            nextUrl.searchParams.set("berita", String(data.id));
+            window.history.replaceState({}, "", nextUrl.toString());
+        }
+    } catch (_) {}
     
     document.getElementById('newsDetailImg').src = data.foto;
     document.getElementById('newsDetailTitle').innerText = data.judul;
@@ -5447,7 +5546,7 @@ function openNewsDetail(id) {
 async function shareCurrentNewsDetail() {
     if (!activeNewsDetailItem) return;
     const title = activeNewsDetailItem.judul || "Berita Satria Damkar";
-    const shareUrl = window.location.href;
+    const shareUrl = buildBeritaShareUrl(activeNewsDetailItem);
     const shareText = `${title} - Satria Damkar`;
     
     if (navigator.share) {
@@ -6352,87 +6451,6 @@ function initBeritaAutoFeed(scopeKey, allItems, resetAndRenderFirstSliceFn, appe
     setupBeritaAutoLoadObserver(scopeKey, appendSliceFn);
 }
 
-// ==========================================
-// DEEP-LINK SHARE BERITA (BUKA DETAIL OTOMATIS)
-// ==========================================
-let pendingSharedBeritaId = null;
-let sharedBeritaOpened = false;
-
-function extractSharedBeritaParam() {
-    if (sharedBeritaOpened) return null;
-    if (pendingSharedBeritaId) return pendingSharedBeritaId;
-    
-    try {
-        const urlObj = new URL(window.location.href);
-        const params = urlObj.searchParams;
-        const keys = ["berita", "beritaId", "news", "newsId", "artikel", "id", "noId"];
-        
-        for (let i = 0; i < keys.length; i++) {
-            const val = params.get(keys[i]);
-            if (val && String(val).trim() !== "") {
-                pendingSharedBeritaId = decodeURIComponent(String(val).trim());
-                return pendingSharedBeritaId;
-            }
-        }
-        
-        // Cek format hash seperti #berita=BRT-001 atau #detail-berita=BRT-001
-        const hash = window.location.hash || "";
-        const hashMatch = hash.match(/(?:berita|news|artikel|id)[=\/]([^&\s]+)/i);
-        if (hashMatch && hashMatch[1]) {
-            pendingSharedBeritaId = decodeURIComponent(hashMatch[1].trim());
-            return pendingSharedBeritaId;
-        }
-    } catch (err) {
-        console.warn("Gagal membaca parameter link share berita:", err);
-    }
-    
-    return null;
-}
-
-function findMatchingBeritaItem(newsList, targetId) {
-    if (!Array.isArray(newsList) || !targetId) return null;
-    const needle = String(targetId).trim().toLowerCase();
-    
-    return newsList.find(item => {
-        if (!item) return false;
-        const candidates = [
-            item.id,
-            item.beritaId,
-            item.noId,
-            item.slug,
-            item.judul
-        ];
-        return candidates.some(c => c && String(c).trim().toLowerCase() === needle);
-    }) || null;
-}
-
-function tryOpenSharedBeritaDetail(newsList) {
-    if (sharedBeritaOpened) return false;
-    const targetId = extractSharedBeritaParam();
-    if (!targetId) return false;
-    
-    const matched = findMatchingBeritaItem(newsList, targetId);
-    if (!matched) return false;
-    
-    sharedBeritaOpened = true;
-    pendingSharedBeritaId = null;
-    
-    setTimeout(() => {
-        if (typeof openBeritaDetailModal === "function") {
-            openBeritaDetailModal(matched);
-        } else if (typeof openDetailBerita === "function") {
-            openDetailBerita(matched.id || matched);
-        } else if (typeof showBeritaDetail === "function") {
-            showBeritaDetail(matched);
-        }
-    }, 160);
-    
-    return true;
-}
-
-// Ekstrak parameter sejak awal load halaman
-extractSharedBeritaParam();
-        
     </script>
 </body>
 </html>
