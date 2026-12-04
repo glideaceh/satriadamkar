@@ -2093,23 +2093,53 @@ body.hide-bottom-nav .bottom-nav {
 
 /* --- KARTU GRAFIK LINE ARSIR KEBAKARAN & NON-KEBAKARAN (BERANDA) --- */
 @keyframes grafikCardFadeUp {
-    0% { opacity: 0; transform: translateY(14px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes grafikAccentPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
+    }
 }
 
 .grafik-penanganan-card {
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    position: relative;
+    background: linear-gradient(165deg, #ffffff 0%, #f8fafc 65%, #fef2f2 100%);
     margin-bottom: 2rem;
     border: 1px solid #e2e8f0;
-    border-radius: 1.35rem;
-    padding: 1.15rem 1.2rem;
-    box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.12);
-    animation: grafikCardFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 1.4rem;
+    padding: 1.2rem 1.25rem;
+    box-shadow: 0 16px 34px -14px rgba(15, 23, 42, 0.14);
+    animation: grafikCardFadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    overflow: hidden;
+}
+
+.grafik-penanganan-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #dc2626 0%, #f97316 50%, #2563eb 100%);
+    opacity: 0.9;
 }
 
 .grafik-penanganan-card:hover {
-    box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.16);
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    box-shadow: 0 22px 40px -14px rgba(15, 23, 42, 0.18);
 }
 
 .grafik-header-top {
@@ -2118,23 +2148,39 @@ body.hide-bottom-nav .bottom-nav {
     align-items: flex-start;
     gap: 0.75rem;
     flex-wrap: wrap;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.95rem;
 }
 
 .grafik-title-main {
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 800;
     color: #0f172a;
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
+    letter-spacing: -0.015em;
+}
+
+.grafik-title-icon-badge {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 0.65rem;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    animation: grafikAccentPulse 2.6s infinite ease-in-out;
+    flex-shrink: 0;
 }
 
 .grafik-subtitle {
     font-size: 0.72rem;
     color: #64748b;
-    margin: 0.2rem 0 0;
+    margin: 0.25rem 0 0;
+    line-height: 1.4;
 }
 
 .grafik-summary-pills {
@@ -2153,8 +2199,13 @@ body.hide-bottom-nav .bottom-nav {
     color: #b91c1c;
     font-size: 0.72rem;
     font-weight: 800;
-    padding: 0.28rem 0.65rem;
+    padding: 0.3rem 0.7rem;
     border-radius: 9999px;
+    transition: transform 0.2s ease;
+}
+
+.grafik-pill-fire:hover {
+    transform: translateY(-1px);
 }
 
 .grafik-pill-nonfire {
@@ -2166,18 +2217,49 @@ body.hide-bottom-nav .bottom-nav {
     color: #1d4ed8;
     font-size: 0.72rem;
     font-weight: 800;
-    padding: 0.28rem 0.65rem;
+    padding: 0.3rem 0.7rem;
     border-radius: 9999px;
+    transition: transform 0.2s ease;
+}
+
+.grafik-pill-nonfire:hover {
+    transform: translateY(-1px);
 }
 
 .grafik-canvas-box {
     position: relative;
     width: 100%;
-    height: 255px;
+    height: 270px;
     background: #ffffff;
-    border: 1px solid #f1f5f9;
-    border-radius: 1rem;
-    padding: 0.65rem 0.5rem 0.35rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.05rem;
+    padding: 0.7rem 0.55rem 0.4rem;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+@media (max-width: 767px) {
+    .grafik-section-wide-mobile {
+        margin-left: -0.75rem;
+        margin-right: -0.75rem;
+    }
+
+    .grafik-section-wide-mobile .beranda-section-heading-wrap {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .grafik-section-wide-mobile .grafik-penanganan-card {
+        border-radius: 1.15rem;
+        border-left: none;
+        border-right: none;
+        padding: 1rem 0.85rem;
+    }
+
+    .grafik-section-wide-mobile .grafik-canvas-box {
+        height: 285px;
+        padding: 0.65rem 0.25rem 0.35rem;
+        border-radius: 0.85rem;
+    }
 }
 
 /* --- JUDUL BAGIAN DI ATAS GRAFIK BERANDA (SERAGAM DENGAN LIST BERITA) --- */
@@ -2190,7 +2272,7 @@ body.hide-bottom-nav .bottom-nav {
 }
 
 .beranda-section-heading {
-    font-size: 1.05rem;
+    font-size: 1.09rem;
     font-weight: 800;
     color: #0f172a;
     margin: 0;
@@ -2207,6 +2289,43 @@ body.hide-bottom-nav .bottom-nav {
     background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
     flex-shrink: 0;
 }
+
+/* --- STICKY HEADER / TAB INFORMASI TERBARU DI MODE MOBILE --- */
+@media (max-width: 767px) {
+    .beranda-sticky-info-header {
+        position: sticky;
+        top: 0;
+        z-index: 35;
+        background: rgba(248, 250, 252, 0.94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 0.7rem 0 0.5rem 0.65rem;
+        margin-left: -0.80rem;
+        margin-right: -0.80rem;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.14);
+        transition: box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+}
+
+/* --- AUTO LOAD MORE SENTINEL & INDICATOR --- */
+.berita-load-more-sentinel {
+    width: 100%;
+    padding: 0.85rem 0.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.berita-load-more-sentinel.is-hidden {
+    display: none;
+}
+
     </style>
 </head>
 <body>
@@ -2361,137 +2480,123 @@ body.hide-bottom-nav .bottom-nav {
             </section>
 
             <!-- Live Realtime Stats Bar -->
-            <section class="stats-section-wrapper" style="margin-bottom: 2rem">
-                <h3 class="stats-section-title">Statistik Realtime</h3>
-                
-                <div class="stats-bar-modern" id="statsBarTrack">
-                    <div class="stat-card-modern bg-red">
-                        <div class="stat-icon-wrapper icon-total">
-                            <i class="fa-solid fa-fire-extinguisher"></i>
-                        </div>
-                        <div class="stat-text-wrapper">
-                            <p class="stat-label-modern">Total Penanganan</p>
-                            <h4 class="stat-value-modern">1,248</h4>
-                        </div>
-                    </div>
-                    <div class="stat-card-modern bg-amber">
-                        <div class="stat-icon-wrapper icon-armada">
-                            <i class="fa-solid fa-truck-fast"></i>
-                        </div>
-                        <div class="stat-text-wrapper">
-                            <p class="stat-label-modern">Armada Siaga</p>
-                            <h4 class="stat-value-modern">24</h4>
-                        </div>
-                    </div>
-                    <div class="stat-card-modern bg-blue">
-                        <div class="stat-icon-wrapper icon-personel">
-                            <i class="fa-solid fa-users-gear"></i>
-                        </div>
-                        <div class="stat-text-wrapper">
-                            <p class="stat-label-modern">Personel Damkar</p>
-                            <h4 class="stat-value-modern">156</h4>
-                        </div>
-                    </div>
-                    <div class="stat-card-modern bg-emerald">
-                        <div class="stat-icon-wrapper icon-pos">
-                            <i class="fa-solid fa-building-shield"></i>
-                        </div>
-                        <div class="stat-text-wrapper">
-                            <p class="stat-label-modern">Total Pos</p>
-                            <h4 class="stat-value-modern">12</h4>
-                        </div>
-                    </div>
-                </div>
-            </section>
+<section class="stats-section-wrapper" style="margin-bottom: 2rem">
+    <h3 class="stats-section-title">Statistik Realtime</h3>
+    
+    <div class="stats-bar-modern" id="statsBarTrack">
+        <div class="stat-card-modern bg-red">
+            <div class="stat-icon-wrapper icon-total">
+                <i class="fa-solid fa-fire-extinguisher"></i>
+            </div>
+            <div class="stat-text-wrapper">
+                <p class="stat-label-modern">Total Penanganan</p>
+                <h4 class="stat-value-modern" id="statTotalPenanganan">0</h4>
+            </div>
+        </div>
+        <div class="stat-card-modern bg-amber">
+            <div class="stat-icon-wrapper icon-armada">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div class="stat-text-wrapper">
+                <p class="stat-label-modern">Armada Siaga</p>
+                <h4 class="stat-value-modern" id="statArmadaSiaga">0</h4>
+            </div>
+        </div>
+        <div class="stat-card-modern bg-blue">
+            <div class="stat-icon-wrapper icon-personel">
+                <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <div class="stat-text-wrapper">
+                <p class="stat-label-modern">Personel Damkar</p>
+                <h4 class="stat-value-modern" id="statPersonelDamkar">0</h4>
+            </div>
+        </div>
+        <div class="stat-card-modern bg-emerald">
+            <div class="stat-icon-wrapper icon-pos">
+                <i class="fa-solid fa-building-shield"></i>
+            </div>
+            <div class="stat-text-wrapper">
+                <p class="stat-label-modern">Total Pos</p>
+                <h4 class="stat-value-modern" id="statTotalPos">0</h4>
+            </div>
+        </div>
+    </div>
+</section>
 
-            <!-- ========================================================================= -->
-<!-- GRAFIK LINE ARSIR PENANGANAN KEBAKARAN & NON-KEBAKARAN (HARI INI + 7 HARI) -->
+           <!-- ========================================================================= -->
+<!-- GRAFIK LINE ARSIR PENANGANAN KEBAKARAN & NON-KEBAKARAN (7 HARI TERMASUK HARI INI) -->
 <!-- ========================================================================= -->
-<section aria-label="Informasi Grafik Penanganan Kebakaran dan Non-kebakaran">
+<section class="grafik-section-wide-mobile" aria-label="Informasi Grafik Penanganan Kebakaran dan Non-kebakaran">
     <div class="beranda-section-heading-wrap">
         <h2 class="beranda-section-heading">
             <span class="beranda-section-heading-accent"></span>
-            <span>Grafik Penanganan Kejadian</span>
+            <span>Grafik Penanganan</span>
         </h2>
     </div>
-<section class="grafik-penanganan-card" aria-label="Informasi Grafik Penanganan Kebakaran dan Non-kebakaran">
-    <div class="grafik-header-top">
-        <div>
-            <h3 class="grafik-title-main">
-                <i class="fa-solid fa-chart-line" style="color:#dc2626;"></i>
-                <span>Grafik Kebakaran &amp; Non-kebakaran</span>
-            </h3>
-            <p class="grafik-subtitle">
-                Hari ini s/d 7 hari ke depan
-            </p>
+    
+    <div class="grafik-penanganan-card">
+        <div class="grafik-header-top">
+            <div>
+                <h3 class="grafik-title-main">
+                    <span class="grafik-title-icon-badge">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </span>
+                    <span>Kebakaran &amp; Non-kebakaran</span>
+                </h3>
+                <p class="grafik-subtitle">
+                    7 hari termasuk hari ini &bull; Status: Penanganan Selesai &amp; Laporan Ditutup
+                </p>
+            </div>
+            
+            <div class="grafik-summary-pills">
+                <span class="grafik-pill-fire">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                    <span>Kebakaran: <strong id="totalGrafikKebakaran">0</strong></span>
+                </span>
+                <span class="grafik-pill-nonfire">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    <span>Non-kebakaran: <strong id="totalGrafikNonKebakaran">0</strong></span>
+                </span>
+            </div>
         </div>
         
-        <div class="grafik-summary-pills">
-            <span class="grafik-pill-fire">
-                <i class="fa-solid fa-fire-flame-curved"></i>
-                <span>Kebakaran: <strong id="totalGrafikKebakaran">0</strong></span>
-            </span>
-            <span class="grafik-pill-nonfire">
-                <i class="fa-solid fa-shield-heart"></i>
-                <span>Non-kebakaran: <strong id="totalGrafikNonKebakaran">0</strong></span>
-            </span>
+        <div class="grafik-canvas-box">
+            <canvas id="grafikPenangananCanvas"></canvas>
         </div>
-    </div>
-    
-    <div class="grafik-canvas-box">
-        <canvas id="grafikPenangananCanvas"></canvas>
     </div>
 </section>
 
             <!-- Informasi & Berita Terbaru Section -->
-            <section class="news-section">
-                <div class="news-header-bar">
-                    <div class="news-title-group">
-                        <div class="news-title-accent"></div>
-                        <h3 class="news-section-title">Informasi Terbaru</h3>
-                    </div>
+<section class="news-section">
+    <div class="news-header-bar beranda-sticky-info-header">
+        <div class="news-title-group">
+            <div class="news-title-accent"></div>
+            <h3 class="news-section-title">Informasi Terbaru</h3>
+        </div>
+        
+        <div class="news-tabs no-scrollbar">
+            <button onclick="filterNews('all', this)" class="news-tab active">Semua</button>
+            <button onclick="filterNews('berita', this)" class="news-tab inactive">Berita</button>
+            <button onclick="filterNews('informasi', this)" class="news-tab inactive">Informasi</button>
+            <button onclick="filterNews('edukasi', this)" class="news-tab inactive">Edukasi</button>
+            <button onclick="filterNews('pengumuman', this)" class="news-tab inactive">Pengumuman</button>
+        </div>
+    </div>
+    
+    <div class="news-grid" id="newsGrid">
+        <div style="text-align: center; padding: 2rem; color: #64748b; width: 100%;">
+            <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+            <p style="margin-top: 0.5rem; font-size: 0.875rem;">Memuat informasi terbaru...</p>
+        </div>
+    </div>
+    
+    <div id="berandaBeritaSentinel" class="berita-load-more-sentinel is-hidden">
+        <i class="fa-solid fa-spinner fa-spin" style="color:#dc2626;"></i>
+        <span>Memuat 10 informasi berikutnya...</span>
+    </div>
+</section>
 
-                    <div class="news-tabs no-scrollbar">
-                        <button onclick="filterNews('all', this)" class="news-tab active">Semua</button>
-                        <button onclick="filterNews('berita', this)" class="news-tab inactive">Berita</button>
-                        <button onclick="filterNews('informasi', this)" class="news-tab inactive">Informasi</button>
-                        <button onclick="filterNews('edukasi', this)" class="news-tab inactive">Edukasi</button>
-                        <button onclick="filterNews('pengumuman', this)" class="news-tab inactive">Pengumuman</button>
-                    </div>
-                </div>
-
-                <div class="news-grid" id="newsGrid">
-                    <div style="text-align: center; padding: 2rem; color: #64748b; width: 100%;">
-                        <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
-                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Memuat informasi terbaru...</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Interactive Infographic Safety Banner -->
-            <section class="safety-banner" style="margin-top: 2rem">
-                <div class="safety-bg-accent"></div>
-
-                <div class="safety-banner-content">
-                    <div class="safety-text-group">
-                        <span class="safety-pill">
-                            <i class="fa-solid fa-lightbulb"></i> Tips Keselamatan Ringkas
-                        </span>
-                        <h3 class="safety-heading">
-                            Infografis Penanggulangan Kebakaran & Kebocoran Gas
-                        </h3>
-                        <p class="safety-subtext">
-                            Pelajari langkah awal penggunaan APAR, evakuasi asap tebal, dan prosedur pencegahan ledakan tabung LPG.
-                        </p>
-                    </div>
-
-                    <button onclick="openInfografisModal()" class="btn-safety-banner">
-                        <span>Lihat Panduan APAR & Safety</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
-            </section>
-
+            
         </div> <!-- End of Tab Beranda -->
 
         <!-- ========================================== -->
@@ -2521,6 +2626,13 @@ body.hide-bottom-nav .bottom-nav {
                     <p style="margin-top: 0.5rem; font-size: 0.875rem;">Memuat berita terbaru...</p>
                 </div>
             </div>
+            
+            <!-- Di bawah list card berita halaman Berita -->
+<div id="halamanBeritaSentinel" class="berita-load-more-sentinel is-hidden">
+    <i class="fa-solid fa-spinner fa-spin" style="color:#dc2626;"></i>
+    <span>Memuat 10 berita berikutnya...</span>
+</div>
+            
         </div>
 
         <!-- ========================================== -->
@@ -5753,7 +5865,7 @@ async function loadPosRealtime() {
     }
     
     try {
-        const url = `${GAS_NEWS_URL}?action=getPos&_t=${Date.now()}`;
+        const url = `${GAS_NEWS_URL}?action=getPosUser&_t=${Date.now()}`;
         const res = await fetch(url, { cache: "no-store" });
         const result = await res.json();
         
@@ -5954,6 +6066,373 @@ async function loadPosRealtime() {
         document.addEventListener("DOMContentLoaded", () => {
             loadGrafikPenangananRealtime();
         });
+        
+        // ==========================================
+        // HELPER FORMAT TANGGAL & HARI INDONESIA
+        // ==========================================
+        function formatTanggalIdClient(rawVal, withDay = false) {
+            if (!rawVal) return "-";
+            const str = String(rawVal).trim();
+            if (!str || str === "-") return "-";
+
+            const hariIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const bulanIndo = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            const bulanMap = {
+                januari: 0, jan: 0,
+                februari: 1, feb: 1,
+                maret: 2, mar: 2,
+                april: 3, apr: 3,
+                mei: 4, may: 4,
+                juni: 5, jun: 5,
+                juli: 6, jul: 6,
+                agustus: 7, agt: 7, agu: 7, aug: 7,
+                september: 8, sep: 8,
+                oktober: 9, okt: 9, oct: 9,
+                november: 10, nov: 10,
+                desember: 11, des: 11, dec: 11
+            };
+
+            let dt = null;
+
+            // 1. Cek format DD/MM/YYYY atau DD-MM-YYYY [HH:mm[:ss]]
+            const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (dmy) {
+                dt = new Date(
+                    parseInt(dmy[3], 10),
+                    parseInt(dmy[2], 10) - 1,
+                    parseInt(dmy[1], 10),
+                    dmy[4] ? parseInt(dmy[4], 10) : 0,
+                    dmy[5] ? parseInt(dmy[5], 10) : 0,
+                    dmy[6] ? parseInt(dmy[6], 10) : 0
+                );
+            }
+
+            // 2. Cek format "04 Dec 2026 16:05" / "04 Desember 2026, 16:05"
+            if (!dt || isNaN(dt.getTime())) {
+                const textDate = str.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+                if (textDate) {
+                    const mIdx = bulanMap[textDate[2].toLowerCase()];
+                    if (mIdx !== undefined) {
+                        dt = new Date(
+                            parseInt(textDate[3], 10),
+                            mIdx,
+                            parseInt(textDate[1], 10),
+                            textDate[4] ? parseInt(textDate[4], 10) : 0,
+                            textDate[5] ? parseInt(textDate[5], 10) : 0,
+                            textDate[6] ? parseInt(textDate[6], 10) : 0
+                        );
+                    }
+                }
+            }
+
+            // 3. Fallback ISO / Date.parse standar
+            if (!dt || isNaN(dt.getTime())) {
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) dt = parsed;
+            }
+
+            if (!dt || isNaN(dt.getTime())) return str;
+
+            const tgl = ("0" + dt.getDate()).slice(-2);
+            const bln = bulanIndo[dt.getMonth()];
+            const thn = dt.getFullYear();
+            const jam = ("0" + dt.getHours()).slice(-2);
+            const mnt = ("0" + dt.getMinutes()).slice(-2);
+            const hasTime = /(\d{1,2}):(\d{2})/.test(str);
+
+            const prefixHari = withDay ? `${hariIndo[dt.getDay()]}, ` : "";
+            return hasTime
+                ? `${prefixHari}${tgl} ${bln} ${thn}, ${jam}:${mnt}`
+                : `${prefixHari}${tgl} ${bln} ${thn}`;
+        }
+        
+        // ==========================================
+// RINGKASAN REALTIME 4 KARTU BERANDA
+// (Rekap Data, Armada, Anggota, Pos)
+// ==========================================
+let ringkasanBerandaCache = null;
+
+function setRingkasanStatText(selectorList, formattedVal) {
+    for (let i = 0; i < selectorList.length; i++) {
+        const el = document.querySelector(selectorList[i]);
+        if (el) {
+            el.textContent = formattedVal;
+        }
+    }
+}
+
+function renderRingkasanBerandaCards(stats) {
+    if (!stats || typeof stats !== "object") return;
+    
+    const fmt = (num) => Number(num || 0).toLocaleString("id-ID");
+    
+    setRingkasanStatText(
+        [
+            "#statTotalPenanganan",
+            "#totalPenangananCount",
+            "#berandaTotalPenanganan",
+            "[data-beranda-stat='totalPenanganan']",
+            "[data-stat='totalPenanganan']"
+        ],
+        fmt(stats.totalPenanganan)
+    );
+    
+    setRingkasanStatText(
+        [
+            "#statArmadaSiaga",
+            "#armadaSiagaCount",
+            "#berandaArmadaSiaga",
+            "[data-beranda-stat='armadaSiaga']",
+            "[data-stat='armadaSiaga']"
+        ],
+        fmt(stats.armadaSiaga)
+    );
+    
+    setRingkasanStatText(
+        [
+            "#statPersonelDamkar",
+            "#personelDamkarCount",
+            "#berandaPersonelDamkar",
+            "[data-beranda-stat='personelDamkar']",
+            "[data-stat='personelDamkar']"
+        ],
+        fmt(stats.personelDamkar)
+    );
+    
+    setRingkasanStatText(
+        [
+            "#statTotalPos",
+            "#totalPosCount",
+            "#berandaTotalPos",
+            "[data-beranda-stat='totalPos']",
+            "[data-stat='totalPos']"
+        ],
+        fmt(stats.totalPos)
+    );
+}
+
+async function loadRingkasanBerandaRealtime() {
+    if (ringkasanBerandaCache) {
+        renderRingkasanBerandaCards(ringkasanBerandaCache);
+    }
+    
+    try {
+        const url = `${GAS_NEWS_URL}?action=getRingkasanBeranda&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const result = await res.json();
+        
+        if (result && result.status === "success" && result.data) {
+            ringkasanBerandaCache = result.data;
+            renderRingkasanBerandaCards(result.data);
+        }
+    } catch (err) {
+        console.error("Gagal memuat ringkasan beranda:", err);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadRingkasanBerandaRealtime();
+});
+       
+       // ==========================================
+// PAGINATION OTOMATIS (+10) BERANDA & HALAMAN BERITA
+// ==========================================
+const BERITA_PAGE_STEP = 10;
+
+const beritaFeedState = {
+    beranda: {
+        items: [],
+        visibleCount: BERITA_PAGE_STEP,
+        observer: null,
+        isLoadingChunk: false
+    },
+    halamanBerita: {
+        items: [],
+        visibleCount: BERITA_PAGE_STEP,
+        observer: null,
+        isLoadingChunk: false
+    }
+};
+
+function appendNextBeritaChunk(scopeKey, renderSliceFn) {
+    const state = beritaFeedState[scopeKey];
+    if (!state || state.isLoadingChunk) return;
+    if (state.visibleCount >= state.items.length) return;
+    
+    state.isLoadingChunk = true;
+    const prevCount = state.visibleCount;
+    const nextCount = Math.min(state.items.length, prevCount + BERITA_PAGE_STEP);
+    state.visibleCount = nextCount;
+    
+    const slice = state.items.slice(prevCount, nextCount);
+    if (typeof renderSliceFn === "function") {
+        renderSliceFn(slice, prevCount, nextCount, state.items.length);
+    }
+    
+    updateBeritaSentinelState(scopeKey);
+    state.isLoadingChunk = false;
+}
+
+function updateBeritaSentinelState(scopeKey) {
+    const state = beritaFeedState[scopeKey];
+    const sentinelId = scopeKey === "beranda" ? "berandaBeritaSentinel" : "halamanBeritaSentinel";
+    const sentinel = document.getElementById(sentinelId);
+    if (!sentinel || !state) return;
+    
+    const hasMore = state.visibleCount < state.items.length;
+    if (hasMore) {
+        sentinel.classList.remove("is-hidden");
+        sentinel.innerHTML = `
+                    <i class="fa-solid fa-angles-down" style="color:#dc2626;"></i>
+                    <span>Menampilkan ${state.visibleCount} dari ${state.items.length} &bull; Scroll untuk memuat 10 berikutnya</span>
+                `;
+    } else {
+        sentinel.classList.add("is-hidden");
+    }
+}
+
+function setupBeritaAutoLoadObserver(scopeKey, renderSliceFn) {
+    const state = beritaFeedState[scopeKey];
+    const sentinelId = scopeKey === "beranda" ? "berandaBeritaSentinel" : "halamanBeritaSentinel";
+    const sentinel = document.getElementById(sentinelId);
+    if (!state || !sentinel || typeof IntersectionObserver === "undefined") return;
+    
+    if (state.observer) {
+        state.observer.disconnect();
+        state.observer = null;
+    }
+    
+    state.observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && state.visibleCount < state.items.length) {
+                sentinel.innerHTML = `
+                            <i class="fa-solid fa-spinner fa-spin" style="color:#dc2626;"></i>
+                            <span>Memuat 10 data berikutnya...</span>
+                        `;
+                setTimeout(() => {
+                    appendNextBeritaChunk(scopeKey, renderSliceFn);
+                }, 180);
+            }
+        });
+    }, {
+        root: null,
+        rootMargin: "120px 0px",
+        threshold: 0.05
+    });
+    
+    state.observer.observe(sentinel);
+}
+
+/**
+ * Panggil fungsi ini saat merender daftar berita di Beranda ('beranda')
+ * atau di Halaman Berita ('halamanBerita').
+ * @param {"beranda"|"halamanBerita"} scopeKey
+ * @param {Array} allItems
+ * @param {Function} resetAndRenderFirstSliceFn - menerima (firstSlice, totalCount)
+ * @param {Function} appendSliceFn - menerima (nextSlice, prevCount, nextCount, totalCount)
+ */
+function initBeritaAutoFeed(scopeKey, allItems, resetAndRenderFirstSliceFn, appendSliceFn) {
+    const state = beritaFeedState[scopeKey];
+    if (!state) return;
+    
+    const list = Array.isArray(allItems) ? allItems : [];
+    state.items = list;
+    state.visibleCount = Math.min(BERITA_PAGE_STEP, list.length);
+    state.isLoadingChunk = false;
+    
+    const initialSlice = list.slice(0, state.visibleCount);
+    if (typeof resetAndRenderFirstSliceFn === "function") {
+        resetAndRenderFirstSliceFn(initialSlice, list.length);
+    }
+    
+    updateBeritaSentinelState(scopeKey);
+    setupBeritaAutoLoadObserver(scopeKey, appendSliceFn);
+}
+
+// ==========================================
+// DEEP-LINK SHARE BERITA (BUKA DETAIL OTOMATIS)
+// ==========================================
+let pendingSharedBeritaId = null;
+let sharedBeritaOpened = false;
+
+function extractSharedBeritaParam() {
+    if (sharedBeritaOpened) return null;
+    if (pendingSharedBeritaId) return pendingSharedBeritaId;
+    
+    try {
+        const urlObj = new URL(window.location.href);
+        const params = urlObj.searchParams;
+        const keys = ["berita", "beritaId", "news", "newsId", "artikel", "id", "noId"];
+        
+        for (let i = 0; i < keys.length; i++) {
+            const val = params.get(keys[i]);
+            if (val && String(val).trim() !== "") {
+                pendingSharedBeritaId = decodeURIComponent(String(val).trim());
+                return pendingSharedBeritaId;
+            }
+        }
+        
+        // Cek format hash seperti #berita=BRT-001 atau #detail-berita=BRT-001
+        const hash = window.location.hash || "";
+        const hashMatch = hash.match(/(?:berita|news|artikel|id)[=\/]([^&\s]+)/i);
+        if (hashMatch && hashMatch[1]) {
+            pendingSharedBeritaId = decodeURIComponent(hashMatch[1].trim());
+            return pendingSharedBeritaId;
+        }
+    } catch (err) {
+        console.warn("Gagal membaca parameter link share berita:", err);
+    }
+    
+    return null;
+}
+
+function findMatchingBeritaItem(newsList, targetId) {
+    if (!Array.isArray(newsList) || !targetId) return null;
+    const needle = String(targetId).trim().toLowerCase();
+    
+    return newsList.find(item => {
+        if (!item) return false;
+        const candidates = [
+            item.id,
+            item.beritaId,
+            item.noId,
+            item.slug,
+            item.judul
+        ];
+        return candidates.some(c => c && String(c).trim().toLowerCase() === needle);
+    }) || null;
+}
+
+function tryOpenSharedBeritaDetail(newsList) {
+    if (sharedBeritaOpened) return false;
+    const targetId = extractSharedBeritaParam();
+    if (!targetId) return false;
+    
+    const matched = findMatchingBeritaItem(newsList, targetId);
+    if (!matched) return false;
+    
+    sharedBeritaOpened = true;
+    pendingSharedBeritaId = null;
+    
+    setTimeout(() => {
+        if (typeof openBeritaDetailModal === "function") {
+            openBeritaDetailModal(matched);
+        } else if (typeof openDetailBerita === "function") {
+            openDetailBerita(matched.id || matched);
+        } else if (typeof showBeritaDetail === "function") {
+            showBeritaDetail(matched);
+        }
+    }, 160);
+    
+    return true;
+}
+
+// Ekstrak parameter sejak awal load halaman
+extractSharedBeritaParam();
+        
     </script>
 </body>
 </html>
