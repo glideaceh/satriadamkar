@@ -2326,6 +2326,346 @@ body.hide-bottom-nav .bottom-nav {
     display: none;
 }
 
+/* --- HALAMAN MENU VIDEO MODERN & SMOOTH --- */
+@keyframes videoCardReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.video-feed-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+}
+
+.video-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.video-cat-pill {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.36rem 0.8rem;
+    border-radius: 9999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.video-cat-pill:hover {
+    border-color: #fca5a5;
+    color: #dc2626;
+    transform: translateY(-1px);
+}
+
+.video-cat-pill.active {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    border-color: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.45);
+}
+
+.video-feed-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.05rem;
+}
+
+@media (min-width: 768px) {
+    .video-feed-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+    }
+}
+
+.video-card-modern {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 1.35rem;
+    overflow: hidden;
+    box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.13);
+    opacity: 0;
+    animation: videoCardReveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+}
+
+.video-card-modern:hover {
+    transform: translateY(-4px);
+    border-color: #cbd5e1;
+    box-shadow: 0 22px 38px -14px rgba(15, 23, 42, 0.2);
+}
+
+.video-player-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0f172a;
+    overflow: hidden;
+}
+
+.video-player-stage iframe,
+.video-player-stage video {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    object-fit: cover;
+}
+
+.video-poster-trigger {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    background: radial-gradient(circle at center, rgba(220, 38, 38, 0.24) 0%, rgba(15, 23, 42, 0.94) 72%);
+    color: #ffffff;
+    cursor: pointer;
+    padding: 1rem;
+    text-align: center;
+    transition: background 0.25s ease;
+}
+
+.video-poster-trigger:hover .video-play-circle {
+    transform: scale(1.08);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.video-play-circle {
+    width: 3.35rem;
+    height: 3.35rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 12px 24px -6px rgba(220, 38, 38, 0.65);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease;
+}
+
+.video-card-body {
+    padding: 0.95rem 1.05rem 1.05rem;
+}
+
+.video-card-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.video-cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    font-size: 0.69rem;
+    font-weight: 800;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+}
+
+.video-id-chip {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 0.18rem 0.55rem;
+    border-radius: 9999px;
+}
+
+.video-card-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.35rem;
+    line-height: 1.38;
+}
+
+.video-card-desc {
+    font-size: 0.78rem;
+    color: #475569;
+    margin: 0 0 0.8rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.video-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.71rem;
+    color: #64748b;
+}
+
+.video-external-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 700;
+    color: #dc2626;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.video-external-link:hover {
+    color: #991b1b;
+}
+
+.video-poster-trigger {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background: #1e293b;
+    color: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    overflow: hidden;
+}
+
+.video-poster-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.76) saturate(1.08);
+    transform: scale(1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+    z-index: 1;
+}
+
+.video-poster-trigger:hover .video-poster-bg-img {
+    transform: scale(1.04);
+    filter: brightness(0.68) saturate(1.12);
+}
+
+.video-poster-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.62) 100%);
+    z-index: 2;
+}
+
+.video-poster-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0 1rem;
+}
+
+.video-poster-trigger:hover .video-play-circle {
+    transform: scale(1.1);
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.video-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.71rem;
+    color: #64748b;
+}
+
+/* --- PENUTUP TOMBOL POP-OUT GOOGLE DRIVE & TOMBOL DOWNLOAD VIDEO --- */
+.video-drive-overlay-controls {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.45rem 0.55rem;
+    pointer-events: none;
+}
+
+/* Menutup area pojok kanan atas tempat tombol pop-out Google Drive berada */
+.video-drive-popout-cover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 68px;
+    height: 54px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.92) 100%);
+    border-bottom-left-radius: 0.75rem;
+    z-index: 12;
+    pointer-events: auto;
+}
+
+.video-download-btn {
+    position: relative;
+    z-index: 16;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(15, 23, 42, 0.85);
+    hover: background: #dc2626;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 9999px;
+    padding: 0.3rem 0.68rem;
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-decoration: none;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.video-download-btn:hover {
+    background: #dc2626;
+    border-color: #ef4444;
+    transform: translateY(-1px);
+}
     </style>
 </head>
 <body>
@@ -2661,182 +3001,28 @@ body.hide-bottom-nav .bottom-nav {
         </div>
 
         <!-- ========================================== -->
-        <!-- TAB 4: VIDEO (TIKTOK STYLE FEED)           -->
-        <!-- ========================================== -->
-        <div id="tab-video" class="app-page" style="padding: 1rem 0;">
-            <div class="section-header" style="margin-bottom: 1rem; padding: 0 1.25rem; margin: 0 -15px 10px -15px;">
-                <h3 class="section-title">
-                    <i class="fa-solid fa-fire-flame-curved" style="color: #ef4444;"></i> Damkar TikTok Feed
-                </h3>
-            </div>
-            
-            <div class="tiktok-feed-container">
-                <div class="tiktok-card">
-                    <video loop muted playsinline class="tiktok-video" 
-                           poster="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600"
-                           onclick="toggleTikTokPlay(this)">
-                        <source src="https://assets.mixkit.co/videos/preview/mixkit-firefighters-in-action-during-a-fire-41533-large.mp4" type="video/mp4">
-                    </video>
-                    <div class="tiktok-overlay-gradient"></div>
-                    <div class="tiktok-top-bar">
-                        <span class="tiktok-badge red">
-                            <i class="fa-solid fa-fire"></i> HIGHLIGHT
-                        </span>
-                        <button class="tiktok-sound-btn" onclick="toggleTikTokSound(this)">
-                            <i class="fa-solid fa-volume-xmark"></i>
-                        </button>
-                    </div>
-                    <div class="tiktok-play-overlay">
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                    <div class="tiktok-actions">
-                        <button class="tiktok-action-btn" onclick="toggleTikTokLike(this)">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-heart"></i></div>
-                            <span class="tiktok-action-count">2.4K</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="showToast('Fitur Komentar dibuka', 'info')">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
-                            <span class="tiktok-action-count">184</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="toggleTikTokBookmark(this)">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-bookmark"></i></div>
-                            <span class="tiktok-action-count">512</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="showToast('Tautan video berhasil disalin!', 'success')">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-share-nodes"></i></div>
-                            <span class="tiktok-action-count">Bagikan</span>
-                        </button>
-                        <div class="tiktok-audio-disc">
-                            <img src="https://png.pngtree.com/thumb_back/fh260/background/20240726/pngtree-the-group-of-firefighters-fighting-a-fire-image_15926651.jpg" alt="Audio Disc">
-                        </div>
-                    </div>
-                    <div class="tiktok-bottom-info">
-                        <div class="tiktok-user-row">
-                            <img src="https://png.pngtree.com/thumb_back/fh260/background/20240726/pngtree-the-group-of-firefighters-fighting-a-fire-image_15926651.jpg" class="tiktok-avatar" alt="Avatar">
-                            <span class="tiktok-username">@satriadamkar_official</span>
-                            <i class="fa-solid fa-circle-check tiktok-badge-verified"></i>
-                        </div>
-                        <p class="tiktok-caption">
-                            Aksi cepat tanggap tim Satria Damkar evakuasi korban kebakaran ruko #DamkarSiaga #Rescue #Pemadam
-                        </p>
-                        <div class="tiktok-music-track">
-                            <i class="fa-solid fa-music"></i>
-                            <marquee behavior="scroll" direction="left" scrollamount="3">Suara Asli - Satria Damkar Indonesia</marquee>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="tiktok-card">
-                    <video loop muted playsinline class="tiktok-video" 
-                           poster="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg"
-                           onclick="toggleTikTokPlay(this)">
-                        <source src="https://assets.mixkit.co/videos/preview/mixkit-firefighter-holding-a-hose-41530-large.mp4" type="video/mp4">
-                    </video>
-                    <div class="tiktok-overlay-gradient"></div>
-                    <div class="tiktok-top-bar">
-                        <span class="tiktok-badge blue">
-                            <i class="fa-solid fa-graduation-cap"></i> EDUKASI
-                        </span>
-                        <button class="tiktok-sound-btn" onclick="toggleTikTokSound(this)">
-                            <i class="fa-solid fa-volume-xmark"></i>
-                        </button>
-                    </div>
-                    <div class="tiktok-play-overlay">
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                    <div class="tiktok-actions">
-                        <button class="tiktok-action-btn" onclick="toggleTikTokLike(this)">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-heart"></i></div>
-                            <span class="tiktok-action-count">4.8K</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="showToast('Fitur Komentar dibuka', 'info')">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
-                            <span class="tiktok-action-count">310</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="toggleTikTokBookmark(this)">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-bookmark"></i></div>
-                            <span class="tiktok-action-count">1.2K</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="showToast('Tautan video berhasil disalin!', 'success')">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-share-nodes"></i></div>
-                            <span class="tiktok-action-count">Bagikan</span>
-                        </button>
-                        <div class="tiktok-audio-disc">
-                            <img src="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg" alt="Audio Disc">
-                        </div>
-                    </div>
-                    <div class="tiktok-bottom-info">
-                        <div class="tiktok-user-row">
-                            <img src="https://img.antarafoto.com/cache/1200x800/2019/07/12/pelatihan-memadamkan-api-bagi-satpam-kym4-dom.jpg" class="tiktok-avatar" alt="Avatar">
-                            <span class="tiktok-username">@edukasi_damkar</span>
-                            <i class="fa-solid fa-circle-check tiktok-badge-verified"></i>
-                        </div>
-                        <p class="tiktok-caption">
-                            Tutorial ringkas cara pakai APAR dengan metode PASS yang benar! Simpan video ini untuk darurat! #EdukasiFire #APAR
-                        </p>
-                        <div class="tiktok-music-track">
-                            <i class="fa-solid fa-music"></i>
-                            <marquee behavior="scroll" direction="left" scrollamount="3">Audio Edukasi Keselamatan - Satria Damkar</marquee>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="tiktok-card">
-                    <video loop muted playsinline class="tiktok-video" 
-                           poster="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg"
-                           onclick="toggleTikTokPlay(this)">
-                        <source src="https://assets.mixkit.co/videos/preview/mixkit-firefighters-working-together-to-extinguish-a-fire-41532-large.mp4" type="video/mp4">
-                    </video>
-                    <div class="tiktok-overlay-gradient"></div>
-                    <div class="tiktok-top-bar">
-                        <span class="tiktok-badge amber">
-                            <i class="fa-solid fa-kit-medical"></i> RESCUE
-                        </span>
-                        <button class="tiktok-sound-btn" onclick="toggleTikTokSound(this)">
-                            <i class="fa-solid fa-volume-xmark"></i>
-                        </button>
-                    </div>
-                    <div class="tiktok-play-overlay">
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                    <div class="tiktok-actions">
-                        <button class="tiktok-action-btn" onclick="toggleTikTokLike(this)">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-heart"></i></div>
-                            <span class="tiktok-action-count">6.1K</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="showToast('Fitur Komentar dibuka', 'info')">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
-                            <span class="tiktok-action-count">420</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="toggleTikTokBookmark(this)">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-bookmark"></i></div>
-                            <span class="tiktok-action-count">890</span>
-                        </button>
-                        <button class="tiktok-action-btn" onclick="showToast('Tautan video berhasil disalin!', 'success')">
-                            <div class="tiktok-icon-circle"><i class="fa-solid fa-share-nodes"></i></div>
-                            <span class="tiktok-action-count">Bagikan</span>
-                        </button>
-                        <div class="tiktok-audio-disc">
-                            <img src="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg" alt="Audio Disc">
-                        </div>
-                    </div>
-                    <div class="tiktok-bottom-info">
-                        <div class="tiktok-user-row">
-                            <img src="https://tvberita.co.id/wp-content/uploads/2019/10/damkar1.jpg" class="tiktok-avatar" alt="Avatar">
-                            <span class="tiktok-username">@rescue_team112</span>
-                            <i class="fa-solid fa-circle-check tiktok-badge-verified"></i>
-                        </div>
-                        <p class="tiktok-caption">
-                            Evakuasi sarang tawon vespa malam hari oleh Regu Rescue Sektor Pusat. Hubungi Call Center 112 jika butuh bantuan.
-                        </p>
-                        <div class="tiktok-music-track">
-                            <i class="fa-solid fa-music"></i>
-                            <marquee behavior="scroll" direction="left" scrollamount="3">Audio Operasi Rescue Damkar</marquee>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!-- TAB 4: VIDEO FEED REALTIME (SHEET 'Video') -->
+<!-- ========================================== -->
+<div id="tab-video" class="app-page" style="padding: 1rem 0;">
+    <div class="section-header" style="margin-bottom: 0.75rem;">
+        <h3 class="section-title">
+            <i class="fa-solid fa-clapperboard" style="color: #dc2626;"></i> Galeri &amp; Feed Video
+        </h3>
+    </div>
+    
+    <div class="video-feed-header-bar">
+        <div id="videoCategoryFilterBar" class="video-filter-pills no-scrollbar">
+            <button type="button" class="video-cat-pill active" onclick="filterVideoFeedByCategory('ALL', this)">Semua</button>
         </div>
+    </div>
+    
+    <div id="videoFeedGrid" class="video-feed-grid">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2.25rem 1rem; color: #64748b;">
+            <i class="fa-solid fa-spinner fa-spin fa-2x" style="color: #dc2626;"></i>
+            <p style="margin-top: 0.6rem; font-size: 0.85rem; font-weight: 600;">Memuat feed video realtime...</p>
+        </div>
+    </div>
+</div>
 
     </main>
 
@@ -6450,6 +6636,253 @@ function initBeritaAutoFeed(scopeKey, allItems, resetAndRenderFirstSliceFn, appe
     updateBeritaSentinelState(scopeKey);
     setupBeritaAutoLoadObserver(scopeKey, appendSliceFn);
 }
+
+// ==========================================
+// FEED VIDEO REALTIME (SHEET 'Video' KOLOM A-F)
+// ==========================================
+let videoFeedCache = [];
+let videoActiveCategory = "ALL";
+
+function resolveVideoEmbedInfo(rawUrl) {
+    const url = String(rawUrl || "").trim();
+    if (!url) return { type: "none", src: "", poster: "", downloadUrl: "", rawUrl: "" };
+    
+    // 1. Google Drive (/file/d/ID/view atau ?id=ID) -> autoplay=1, poster thumbnail, & link download
+    const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+        url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (url.includes("drive.google.com") && driveMatch && driveMatch[1]) {
+        const fileId = driveMatch[1];
+        return {
+            type: "iframe",
+            isGoogleDrive: true,
+            src: `https://drive.google.com/file/d/${fileId}/preview?autoplay=1`,
+            poster: `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`,
+            rawUrl: url
+        };
+    }
+    
+    // 2. YouTube (watch?v=ID, youtu.be/ID, shorts/ID) -> autoplay=1 & poster HQ YouTube
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+    if (ytMatch && ytMatch[1]) {
+        const ytId = ytMatch[1];
+        return {
+            type: "iframe",
+            isGoogleDrive: false,
+            src: `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`,
+            poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+            downloadUrl: "",
+            rawUrl: url
+        };
+    }
+    
+    // 3. Direct video file (.mp4, .webm, .ogg)
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        return {
+            type: "video",
+            isGoogleDrive: false,
+            src: url,
+            poster: "",
+            downloadUrl: url,
+            rawUrl: url
+        };
+    }
+    
+    return {
+        type: "iframe",
+        isGoogleDrive: false,
+        src: url,
+        poster: "",
+        downloadUrl: url,
+        rawUrl: url
+    };
+}
+
+function getVideoCardPoster(item, embedInfo) {
+    if (item && item.poster && String(item.poster).trim() !== "") {
+        return String(item.poster).trim();
+    }
+    if (item && item.thumbnail && String(item.thumbnail).trim() !== "") {
+        return String(item.thumbnail).trim();
+    }
+    if (embedInfo && embedInfo.poster) {
+        return embedInfo.poster;
+    }
+    return "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600";
+}
+
+function buildVideoCategoryBar(items) {
+    const bar = document.getElementById("videoCategoryFilterBar");
+    if (!bar) return;
+    
+    const categories = [];
+    const seen = {};
+    
+    (items || []).forEach(it => {
+        const cat = (it.kategori && String(it.kategori).trim()) ? String(it.kategori).trim() : "Umum";
+        const key = cat.toLowerCase();
+        if (!seen[key]) {
+            seen[key] = true;
+            categories.push(cat);
+        }
+    });
+    
+    let html = `
+                <button type="button" class="video-cat-pill ${videoActiveCategory === "ALL" ? "active" : ""}" onclick="filterVideoFeedByCategory('ALL', this)">
+                    Semua (${(items || []).length})
+                </button>
+            `;
+    
+    categories.forEach(cat => {
+        const count = items.filter(x => String(x.kategori || "Umum").trim().toLowerCase() === cat.toLowerCase()).length;
+        const isAct = videoActiveCategory.toLowerCase() === cat.toLowerCase();
+        html += `
+                    <button type="button" class="video-cat-pill ${isAct ? "active" : ""}" onclick="filterVideoFeedByCategory('${escapeHtmlAttr(cat)}', this)">
+                        ${escapeHtmlText(cat)} (${count})
+                    </button>
+                `;
+    });
+    
+    bar.innerHTML = html;
+}
+
+function filterVideoFeedByCategory(catKey, btnEl) {
+    videoActiveCategory = catKey || "ALL";
+    buildVideoCategoryBar(videoFeedCache);
+    renderVideoFeedCards(videoFeedCache);
+    if (btnEl && typeof btnEl.scrollIntoView === "function") {
+        btnEl.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    }
+}
+
+function activateVideoPlayerInCard(idx) {
+    const stage = document.getElementById(`videoStage-${idx}`);
+    const item = videoFeedCache[idx];
+    if (!stage || !item) return;
+    
+    const info = resolveVideoEmbedInfo(item.linkVideo);
+    if (!info.src) return;
+    
+    const coverHtml = info.isGoogleDrive ?
+        `<div class="video-drive-popout-cover" title="Tombol pop-out disembunyikan"></div>` :
+        "";
+    
+    const downloadBtnHtml = info.downloadUrl ?
+        `<a href="${escapeHtmlAttr(info.downloadUrl)}" download target="_blank" rel="noopener noreferrer" class="video-download-btn" title="Download Video"><i class="fa-solid fa-download"></i><span>Download</span></a>` :
+        "";
+    
+    const overlayControlsHtml = (coverHtml || downloadBtnHtml) ?
+        `<div class="video-drive-overlay-controls">${coverHtml}${downloadBtnHtml}</div>` :
+        "";
+    
+    if (info.type === "video") {
+        stage.innerHTML = `
+                    <video src="${escapeHtmlAttr(info.src)}" controls autoplay playsinline preload="auto"></video>
+                    ${overlayControlsHtml}
+                `;
+        const vid = stage.querySelector("video");
+        if (vid && typeof vid.play === "function") {
+            const playPromise = vid.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {});
+            }
+        }
+    } else {
+        stage.innerHTML = `
+                    <iframe src="${escapeHtmlAttr(info.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                    ${overlayControlsHtml}
+                `;
+    }
+}
+
+function renderVideoFeedCards(items) {
+    const grid = document.getElementById("videoFeedGrid");
+    if (!grid) return;
+    
+    const allList = Array.isArray(items) ? items : [];
+    const filtered = videoActiveCategory === "ALL" ?
+        allList :
+        allList.filter(it => String(it.kategori || "Umum").trim().toLowerCase() === videoActiveCategory.toLowerCase());
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 2.25rem 1rem; color: #64748b; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 1.25rem;">
+                        <i class="fa-solid fa-video-slash fa-xl" style="margin-bottom: 0.5rem; color: #94a3b8;"></i>
+                        <p style="margin: 0; font-size: 0.85rem; font-weight: 600;">Belum ada video pada kategori ini.</p>
+                    </div>
+                `;
+        return;
+    }
+    
+    grid.innerHTML = filtered.map((item) => {
+        const origIdx = allList.indexOf(item);
+        const delayMs = Math.min(origIdx * 65, 420);
+        const tglText = item.tanggal ? formatTanggalIdClient(item.tanggal, false) : "-";
+        const embedInfo = resolveVideoEmbedInfo(item.linkVideo);
+        const posterSrc = getVideoCardPoster(item, embedInfo);
+        
+        return `
+                    <article class="video-card-modern" style="animation-delay: ${delayMs}ms;">
+                        <div class="video-player-stage" id="videoStage-${origIdx}">
+                            <button type="button" class="video-poster-trigger" onclick="activateVideoPlayerInCard(${origIdx})">
+                                <img src="${escapeHtmlAttr(posterSrc)}" alt="${escapeHtmlAttr(item.judul)}" class="video-poster-bg-img" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                                <span class="video-poster-scrim"></span>
+                                <span class="video-poster-content">
+                                    <span class="video-play-circle">
+                                        <i class="fa-solid fa-play" style="margin-left: 2px;"></i>
+                                    </span>
+                                    <span style="font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em; color: #ffffff;">
+                                        Putar Video
+                                    </span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div class="video-card-body">
+                            <div class="video-card-meta-top">
+                                <span class="video-cat-badge">
+                                    <i class="fa-solid fa-tag"></i>
+                                    <span>${escapeHtmlText(item.kategori || "Umum")}</span>
+                                </span>
+                                <span class="video-id-chip">No. ID: ${escapeHtmlText(item.noId || "-")}</span>
+                            </div>
+
+                            <h3 class="video-card-title">${escapeHtmlText(item.judul)}</h3>
+                            <p class="video-card-desc">${escapeHtmlText(item.deskripsi)}</p>
+
+                            <div class="video-card-footer">
+                                <span><i class="fa-regular fa-calendar"></i> ${escapeHtmlText(tglText)}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+    }).join("");
+}
+
+async function loadVideoFeedRealtime() {
+    if (videoFeedCache.length > 0) {
+        buildVideoCategoryBar(videoFeedCache);
+        renderVideoFeedCards(videoFeedCache);
+    }
+    
+    try {
+        const url = `${GAS_NEWS_URL}?action=getVideoUser&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const result = await res.json();
+        
+        if (result && result.status === "success" && Array.isArray(result.data)) {
+            videoFeedCache = result.data;
+            buildVideoCategoryBar(result.data);
+            renderVideoFeedCards(result.data);
+        }
+    } catch (err) {
+        console.error("Gagal memuat feed video realtime:", err);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadVideoFeedRealtime();
+});
 
     </script>
 </body>
