@@ -2611,61 +2611,6 @@ body.hide-bottom-nav .bottom-nav {
     font-size: 0.71rem;
     color: #64748b;
 }
-
-/* --- PENUTUP TOMBOL POP-OUT GOOGLE DRIVE & TOMBOL DOWNLOAD VIDEO --- */
-.video-drive-overlay-controls {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 15;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0.45rem 0.55rem;
-    pointer-events: none;
-}
-
-/* Menutup area pojok kanan atas tempat tombol pop-out Google Drive berada */
-.video-drive-popout-cover {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 68px;
-    height: 54px;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.92) 100%);
-    border-bottom-left-radius: 0.75rem;
-    z-index: 12;
-    pointer-events: auto;
-}
-
-.video-download-btn {
-    position: relative;
-    z-index: 16;
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    background: rgba(15, 23, 42, 0.85);
-    hover: background: #dc2626;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 9999px;
-    padding: 0.3rem 0.68rem;
-    font-size: 0.69rem;
-    font-weight: 700;
-    text-decoration: none;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.video-download-btn:hover {
-    background: #dc2626;
-    border-color: #ef4444;
-    transform: translateY(-1px);
-}
     </style>
 </head>
 <body>
@@ -6645,19 +6590,17 @@ let videoActiveCategory = "ALL";
 
 function resolveVideoEmbedInfo(rawUrl) {
     const url = String(rawUrl || "").trim();
-    if (!url) return { type: "none", src: "", poster: "", downloadUrl: "", rawUrl: "" };
+    if (!url) return { type: "none", src: "", poster: "", rawUrl: "" };
     
-    // 1. Google Drive (/file/d/ID/view atau ?id=ID) -> autoplay=1, poster thumbnail, & link download
+    // 1. Google Drive (/file/d/ID/view atau ?id=ID) -> autoplay=1 & poster thumbnail
     const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
         url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
     if (url.includes("drive.google.com") && driveMatch && driveMatch[1]) {
         const fileId = driveMatch[1];
         return {
             type: "iframe",
-            isGoogleDrive: true,
             src: `https://drive.google.com/file/d/${fileId}/preview?autoplay=1`,
             poster: `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`,
-            downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`,
             rawUrl: url
         };
     }
@@ -6668,10 +6611,8 @@ function resolveVideoEmbedInfo(rawUrl) {
         const ytId = ytMatch[1];
         return {
             type: "iframe",
-            isGoogleDrive: false,
             src: `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`,
             poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-            downloadUrl: "",
             rawUrl: url
         };
     }
@@ -6680,20 +6621,16 @@ function resolveVideoEmbedInfo(rawUrl) {
     if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
         return {
             type: "video",
-            isGoogleDrive: false,
             src: url,
             poster: "",
-            downloadUrl: url,
             rawUrl: url
         };
     }
     
     return {
         type: "iframe",
-        isGoogleDrive: false,
         src: url,
         poster: "",
-        downloadUrl: url,
         rawUrl: url
     };
 }
@@ -6763,23 +6700,8 @@ function activateVideoPlayerInCard(idx) {
     const info = resolveVideoEmbedInfo(item.linkVideo);
     if (!info.src) return;
     
-    const coverHtml = info.isGoogleDrive ?
-        `<div class="video-drive-popout-cover" title="Tombol pop-out disembunyikan"></div>` :
-        "";
-    
-    const downloadBtnHtml = info.downloadUrl ?
-        `<a href="${escapeHtmlAttr(info.downloadUrl)}" download target="_blank" rel="noopener noreferrer" class="video-download-btn" title="Download Video"><i class="fa-solid fa-download"></i><span>Download</span></a>` :
-        "";
-    
-    const overlayControlsHtml = (coverHtml || downloadBtnHtml) ?
-        `<div class="video-drive-overlay-controls">${coverHtml}${downloadBtnHtml}</div>` :
-        "";
-    
     if (info.type === "video") {
-        stage.innerHTML = `
-                    <video src="${escapeHtmlAttr(info.src)}" controls autoplay playsinline preload="auto"></video>
-                    ${overlayControlsHtml}
-                `;
+        stage.innerHTML = `<video src="${escapeHtmlAttr(info.src)}" controls autoplay playsinline preload="auto"></video>`;
         const vid = stage.querySelector("video");
         if (vid && typeof vid.play === "function") {
             const playPromise = vid.play();
@@ -6788,10 +6710,7 @@ function activateVideoPlayerInCard(idx) {
             }
         }
     } else {
-        stage.innerHTML = `
-                    <iframe src="${escapeHtmlAttr(info.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-                    ${overlayControlsHtml}
-                `;
+        stage.innerHTML = `<iframe src="${escapeHtmlAttr(info.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     }
 }
 
@@ -6886,4 +6805,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
     </script>
 </body>
-</html>
+</html> 
