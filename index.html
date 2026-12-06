@@ -7435,6 +7435,8 @@ function buildVideoShareUrl(item) {
     }
 }
 
+window.VIDEO_PROXY_URL = "https://satria-video.glideaceh.workers.dev/?fileId=";
+
 function extractDriveFileIdFromUrl(rawUrl) {
     const url = String(rawUrl || "").trim();
     if (!url) return "";
@@ -7443,46 +7445,69 @@ function extractDriveFileIdFromUrl(rawUrl) {
     return (url.includes("drive.google.com") && match && match[1]) ? match[1] : "";
 }
 
-function base64ToVideoFile(base64Data, mimeType, fileName) {
-    const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
-    const byteCharacters = atob(cleanBase64);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
+function getDirectDownloadCandidates(fileId, rawUrl) {
+    const urls = [];
+    if (fileId && window.VIDEO_PROXY_URL) {
+        urls.push(`${window.VIDEO_PROXY_URL}${encodeURIComponent(fileId)}`);
     }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: mimeType || "video/mp4" });
-    return new File([blob], fileName, { type: mimeType || "video/mp4", lastModified: Date.now() });
+    if (fileId) {
+        urls.push(`https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`);
+        urls.push(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}&confirm=t`);
+    }
+    if (rawUrl && rawUrl.startsWith('http')) {
+        urls.push(rawUrl);
+    }
+    return urls;
 }
 
-async function fetchVideoFileInBackground(item) {
-    const rawUrl = String(item.linkVideo || "").trim();
-    const safeTitle = (item.judul || "video-satria-damkar")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 40) || "video-damkar";
-    const fileName = `${safeTitle}.mp4`;
+function triggerBackgroundBrowserDownload(downloadUrl, fileName) {
+    if (!downloadUrl) return;
+    const iframeId = 'hiddenVideoDownloadFrame';
+    let iframe = document.getElementById(iframeId);
+    if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = iframeId;
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+    }
     
-    // 1. Jika link berasal dari Google Drive, unduh via endpoint GAS agar bebas CORS
-    const driveId = extractDriveFileIdFromUrl(rawUrl);
-    if (driveId) {
-        const res = await fetch(`${GAS_NEWS_URL}?action=getVideoFileBase64&fileId=${encodeURIComponent(driveId)}&_t=${Date.now()}`);
-        const json = await res.json();
-        if (json && json.status === "success" && json.base64) {
-            return base64ToVideoFile(json.base64, json.mimeType || "video/mp4", json.fileName || fileName);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.setAttribute('download', fileName || 'video-satria-damkar.mp4');
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+async function fetchVideoBlobViaWorker(fileId, rawUrl, safeFileName) {
+    const candidates = getDirectDownloadCandidates(fileId, rawUrl);
+    let lastErr = null;
+    
+    for (let i = 0; i < candidates.length; i++) {
+        const candidateUrl = candidates[i];
+        try {
+            const res = await fetch(candidateUrl, { mode: 'cors' });
+            if (!res.ok) continue;
+            
+            const contentType = (res.headers.get('content-type') || '').toLowerCase();
+            if (contentType.includes('text/html')) continue;
+            
+            const blob = await res.blob();
+            if (!blob || blob.size < 1024) continue;
+            
+            const finalMime = (blob.type && blob.type.startsWith('video/')) ? blob.type : 'video/mp4';
+            return new File([blob], safeFileName, {
+                type: finalMime,
+                lastModified: Date.now()
+            });
+        } catch (err) {
+            lastErr = err;
         }
-        throw new Error((json && json.message) || "Gagal mengunduh file video dari Drive.");
     }
     
-    // 2. Jika link langsung (.mp4 / CDN publik yang mengizinkan CORS)
-    const directRes = await fetch(rawUrl);
-    if (!directRes.ok) {
-        throw new Error("Gagal mengunduh file video.");
-    }
-    const blob = await directRes.blob();
-    const finalType = (blob.type && blob.type.startsWith("video/")) ? blob.type : "video/mp4";
-    return new File([blob], fileName, { type: finalType, lastModified: Date.now() });
+    throw lastErr || new Error('Semua kandidat unduhan video tidak dapat diambil sebagai Blob.');
 }
 
 async function shareVideoCard(idx, event) {
@@ -7501,16 +7526,30 @@ async function shareVideoCard(idx, event) {
     const shareUrl = buildVideoShareUrl(item);
     const captionText = `${kategori}${title}\n${shareUrl}`;
     
+    const rawUrl = String(item.linkVideo || "").trim();
+    const fileId = extractDriveFileIdFromUrl(rawUrl);
+    const safeSlug = (item.judul || "video-satria-damkar")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 40) || "video-satria-damkar";
+    const safeFileName = `${safeSlug}.mp4`;
+    
+    const candidates = getDirectDownloadCandidates(fileId, rawUrl);
+    const preferredDownloadUrl = candidates[0] || rawUrl;
+    
+    // Salin caption ke clipboard agar siap ditempel di IG Story/Feed, TikTok, atau FB
+    await copyTextToClipboardReliable(captionText);
+    
     try {
         if (btn) {
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyiapkan...</span>`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memproses...</span>`;
         }
-        showToast("Mengunduh video di latar belakang...", "info");
         
-        const videoFile = await fetchVideoFileInBackground(item);
+        // 1. Unduh file fisik via Worker proxy agar bisa masuk ke navigator.share({ files })
+        const videoFile = await fetchVideoBlobViaWorker(fileId, rawUrl, safeFileName);
         
-        // Pastikan browser HP mendukung berbagi file fisik (memunculkan IG Story/Feed, TikTok, FB)
         if (navigator.canShare && navigator.canShare({ files: [videoFile] })) {
             await navigator.share({
                 files: [videoFile],
@@ -7521,39 +7560,18 @@ async function shareVideoCard(idx, event) {
             return;
         }
         
-        // Fallback jika browser tidak mendukung share file (mis. desktop): unduh otomatis + salin caption
+        // 2. Fallback jika browser tidak mendukung share file fisik: unduh video di latar belakang
         const blobUrl = URL.createObjectURL(videoFile);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = videoFile.name;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        triggerBackgroundBrowserDownload(blobUrl, safeFileName);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
         
-        await copyTextToClipboardReliable(captionText);
-        showToast("Video diunduh & caption disalin! Silakan unggah ke IG/TikTok/FB.", "info");
+        showToast("Caption disalin. File video sedang diunduh untuk diposting ke sosial media.", "success");
     } catch (err) {
         if (err && err.name === "AbortError") return;
-        console.warn("Fallback share link karena unduh file gagal:", err);
         
-        // Fallback terakhir jika ukuran file terlalu besar untuk base64 / YouTube link
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: title,
-                    text: captionText,
-                    url: shareUrl
-                });
-                return;
-            } catch (e) {
-                if (e && e.name === "AbortError") return;
-            }
-        }
-        const copied = await copyTextToClipboardReliable(captionText);
-        if (copied) {
-            showToast("Tautan video disalin ke clipboard!", "success");
-        }
+        // 3. Fallback Worker langsung: picu unduhan file video via Worker proxy agar bebas pilih aplikasi & bisa diposting
+        showToast("Caption disalin. File video sedang diunduh untuk diposting ke sosial media.", "success");
+        triggerBackgroundBrowserDownload(preferredDownloadUrl, safeFileName);
     } finally {
         if (btn) {
             btn.disabled = false;
