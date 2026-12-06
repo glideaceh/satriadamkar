@@ -7435,6 +7435,56 @@ function buildVideoShareUrl(item) {
     }
 }
 
+function extractDriveFileIdFromUrl(rawUrl) {
+    const url = String(rawUrl || "").trim();
+    if (!url) return "";
+    const match = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+        url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return (url.includes("drive.google.com") && match && match[1]) ? match[1] : "";
+}
+
+function base64ToVideoFile(base64Data, mimeType, fileName) {
+    const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
+    const byteCharacters = atob(cleanBase64);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: mimeType || "video/mp4" });
+    return new File([blob], fileName, { type: mimeType || "video/mp4", lastModified: Date.now() });
+}
+
+async function fetchVideoFileInBackground(item) {
+    const rawUrl = String(item.linkVideo || "").trim();
+    const safeTitle = (item.judul || "video-satria-damkar")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 40) || "video-damkar";
+    const fileName = `${safeTitle}.mp4`;
+    
+    // 1. Jika link berasal dari Google Drive, unduh via endpoint GAS agar bebas CORS
+    const driveId = extractDriveFileIdFromUrl(rawUrl);
+    if (driveId) {
+        const res = await fetch(`${GAS_NEWS_URL}?action=getVideoFileBase64&fileId=${encodeURIComponent(driveId)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json && json.status === "success" && json.base64) {
+            return base64ToVideoFile(json.base64, json.mimeType || "video/mp4", json.fileName || fileName);
+        }
+        throw new Error((json && json.message) || "Gagal mengunduh file video dari Drive.");
+    }
+    
+    // 2. Jika link langsung (.mp4 / CDN publik yang mengizinkan CORS)
+    const directRes = await fetch(rawUrl);
+    if (!directRes.ok) {
+        throw new Error("Gagal mengunduh file video.");
+    }
+    const blob = await directRes.blob();
+    const finalType = (blob.type && blob.type.startsWith("video/")) ? blob.type : "video/mp4";
+    return new File([blob], fileName, { type: finalType, lastModified: Date.now() });
+}
+
 async function shareVideoCard(idx, event) {
     if (event && typeof event.stopPropagation === "function") {
         event.stopPropagation();
@@ -7443,31 +7493,72 @@ async function shareVideoCard(idx, event) {
     const item = videoFeedCache[idx];
     if (!item) return;
     
+    const btn = event && event.currentTarget ? event.currentTarget : null;
+    const oriBtnHtml = btn ? btn.innerHTML : "";
+    
     const title = item.judul || "Video Satria Damkar";
     const kategori = item.kategori ? `[${item.kategori}] ` : "";
     const shareUrl = buildVideoShareUrl(item);
-    const directVideoLink = item.linkVideo ? `\nLink Video: ${item.linkVideo}` : "";
-    const shareText = `${kategori}${title}${directVideoLink}`;
+    const captionText = `${kategori}${title}\n${shareUrl}`;
     
-    if (navigator.share) {
-        try {
-            await navigator.share({
-                title: title,
-                text: shareText,
-                url: shareUrl
-            });
-            showToast("Video siap dibagikan ke sosial media!", "success");
-            return;
-        } catch (err) {
-            if (err && err.name === "AbortError") return;
+    try {
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyiapkan...</span>`;
         }
-    }
-    
-    const copied = await copyTextToClipboardReliable(`${shareText}\n${shareUrl}`);
-    if (copied) {
-        showToast("Tautan video disalin ke clipboard!", "success");
-    } else {
-        showToast("Gagal membagikan tautan video.", "error");
+        showToast("Mengunduh video di latar belakang...", "info");
+        
+        const videoFile = await fetchVideoFileInBackground(item);
+        
+        // Pastikan browser HP mendukung berbagi file fisik (memunculkan IG Story/Feed, TikTok, FB)
+        if (navigator.canShare && navigator.canShare({ files: [videoFile] })) {
+            await navigator.share({
+                files: [videoFile],
+                title: title,
+                text: captionText
+            });
+            showToast("Video siap diposting ke sosial media!", "success");
+            return;
+        }
+        
+        // Fallback jika browser tidak mendukung share file (mis. desktop): unduh otomatis + salin caption
+        const blobUrl = URL.createObjectURL(videoFile);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = videoFile.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        
+        await copyTextToClipboardReliable(captionText);
+        showToast("Video diunduh & caption disalin! Silakan unggah ke IG/TikTok/FB.", "info");
+    } catch (err) {
+        if (err && err.name === "AbortError") return;
+        console.warn("Fallback share link karena unduh file gagal:", err);
+        
+        // Fallback terakhir jika ukuran file terlalu besar untuk base64 / YouTube link
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: title,
+                    text: captionText,
+                    url: shareUrl
+                });
+                return;
+            } catch (e) {
+                if (e && e.name === "AbortError") return;
+            }
+        }
+        const copied = await copyTextToClipboardReliable(captionText);
+        if (copied) {
+            showToast("Tautan video disalin ke clipboard!", "success");
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = oriBtnHtml;
+        }
     }
 }
 
