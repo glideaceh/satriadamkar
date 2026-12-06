@@ -2751,6 +2751,65 @@ body.hide-bottom-nav .bottom-nav {
 .video-share-btn:active {
     transform: scale(0.95);
 }
+
+/* --- PERBAIKAN TOMBOL SHARE DETAIL BERITA DI LAYAR HP --- */
+.detail-berita-page,
+.news-detail-container,
+.berita-detail-modal,
+.modal-detail-berita {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 16px)) !important;
+    box-sizing: border-box;
+}
+
+.detail-berita-action-bar,
+.news-detail-actions,
+.berita-share-bar {
+    position: sticky;
+    bottom: calc(4.25rem + env(safe-area-inset-bottom, 12px));
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.5rem 0.25rem;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 65%, rgba(255, 255, 255, 0));
+}
+
+.btn-share-berita,
+.detail-share-btn,
+[id*="shareBerita"],
+[class*="share-berita"] {
+    position: relative;
+    z-index: 50;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .detail-berita-page,
+    .news-detail-container,
+    .berita-detail-modal,
+    .modal-detail-berita {
+        padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 20px)) !important;
+    }
+
+    .detail-berita-action-bar,
+    .news-detail-actions,
+    .berita-share-bar {
+        bottom: calc(4.5rem + env(safe-area-inset-bottom, 16px));
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.6rem 0.75rem;
+    }
+
+    .btn-share-berita,
+    .detail-share-btn {
+        min-height: 2.5rem;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.8rem;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -7684,6 +7743,35 @@ async function loadVideoFeedRealtime() {
 
 document.addEventListener("DOMContentLoaded", () => {
     loadVideoFeedRealtime();
+});
+
+function syncDetailSharePositionForMobile() {
+    const isMobile = window.innerWidth <= 640;
+    const bottomNav = document.querySelector('.bottom-nav');
+    const navHeight = bottomNav && isMobile ? bottomNav.getBoundingClientRect().height : 0;
+    
+    const shareTargets = document.querySelectorAll(
+        '#btnShareBeritaDetail, .btn-share-berita, .detail-share-btn, [onclick*="shareBerita"], [onclick*="shareNews"]'
+    );
+    
+    shareTargets.forEach((btn) => {
+        if (!btn) return;
+        btn.style.zIndex = '60';
+        btn.style.position = 'relative';
+        
+        const parentBar = btn.closest('.detail-berita-action-bar, .news-detail-actions, .berita-share-bar, .detail-header-actions');
+        if (parentBar && isMobile) {
+            parentBar.style.zIndex = '55';
+            if (navHeight > 0) {
+                parentBar.style.bottom = `${Math.round(navHeight + 10)}px`;
+            }
+        }
+    });
+}
+
+window.addEventListener('resize', syncDetailSharePositionForMobile);
+window.addEventListener('orientationchange', () => {
+    setTimeout(syncDetailSharePositionForMobile, 150);
 });
 
     </script>
