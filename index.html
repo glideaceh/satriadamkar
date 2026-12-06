@@ -2557,6 +2557,8 @@ body.hide-bottom-nav .bottom-nav {
     pointer-events: none;
 }
 
+* {-webkit-tap-highlight-color: transparent}
+
 .video-cat-badge {
     display: inline-flex;
     align-items: center;
@@ -2685,6 +2687,69 @@ body.hide-bottom-nav .bottom-nav {
     font-weight: 700;
     color: #fca5a5;
     cursor: pointer;
+}
+
+/* --- FILTER PENCARIAN GLOBAL LINTAS HALAMAN --- */
+.global-search-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 0.9rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.btn-clear-global-search {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 9999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.btn-clear-global-search:hover {
+    background: #991b1b;
+}
+
+/* --- TOMBOL SHARE PADA KARTU VIDEO --- */
+.video-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: rgba(239, 68, 68, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 9999px;
+    padding: 0.3rem 0.72rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.video-share-btn:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+}
+
+.video-share-btn:active {
+    transform: scale(0.95);
 }
 </style>
 </head>
@@ -2958,6 +3023,46 @@ body.hide-bottom-nav .bottom-nav {
 
             
         </div> <!-- End of Tab Beranda -->
+        
+    <!-- ========================================== -->
+<!-- HALAMAN BARU: HASIL PENCARIAN (BERITA & VIDEO) -->
+<!-- ========================================== -->
+<div id="tab-pencarian" class="app-page" style="padding: 1.25rem 0.25rem 5.5rem;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:1rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+            <button type="button" onclick="exitSearchPageToPreviousTab()" style="width:2.25rem; height:2.25rem; border-radius:9999px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 10px rgba(15,23,42,0.06);">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <h3 class="section-title" style="margin:0; font-size:1rem;">Hasil Pencarian</h3>
+                <p id="searchPageSubtitle" style="margin:0.1rem 0 0; font-size:0.74rem; color:#64748b;">Menampilkan berita dan video terkait</p>
+            </div>
+        </div>
+        <button type="button" class="btn-clear-global-search" onclick="clearGlobalSearch()">
+            <i class="fa-solid fa-xmark"></i> Reset
+        </button>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <div class="beranda-section-heading-wrap">
+            <h4 class="beranda-section-heading" style="font-size:0.95rem;">
+                <span class="beranda-section-heading-accent"></span>
+                <span>Berita &amp; Informasi (<span id="searchBeritaCount">0</span>)</span>
+            </h4>
+        </div>
+        <div id="searchResultsBeritaList" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+    </div>
+    
+    <div>
+        <div class="beranda-section-heading-wrap">
+            <h4 class="beranda-section-heading" style="font-size:0.95rem;">
+                <span class="beranda-section-heading-accent"></span>
+                <span>Video (<span id="searchVideoCount">0</span>)</span>
+            </h4>
+        </div>
+        <div id="searchResultsVideoList" class="video-feed-grid"></div>
+    </div>
+</div>
 
         <!-- ========================================== -->
         <!-- TAB 2: BERITA & INFORMASI (DETIK/CNN STYLE) -->
@@ -4344,46 +4449,68 @@ function renderTrackingProgressView(inputKode, d) {
         // ==========================================
         // 0. SPA TAB SWITCHER (NATIVE APP FEEL)
         // ==========================================
-        function switchTab(tabId, element) {
-            if (element && element.classList.contains('active')) {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-            }
+      let previousTabBeforeSearch = 'beranda';
 
-            document.querySelectorAll('.app-page').forEach(page => {
-                page.classList.remove('active-page');
-            });
-            
-            const targetPage = document.getElementById('tab-' + tabId);
-            if(targetPage) {
-                targetPage.classList.add('active-page');
-            }
-            
-            if (tabId === 'beranda' || tabId === 'berita') {
-                loadBeritaRealtime();
-            } else if (tabId === 'riwayat') {
-                loadRiwayatPerangkatRealtime();
-            }
-
-            document.querySelectorAll('.bottom-nav .nav-item').forEach(nav => {
-                nav.classList.remove('active');
-            });
-            if (element) {
-                element.classList.add('active');
-            } else if (tabId === 'riwayat') {
-                const rBtn = document.getElementById('nav-btn-riwayat');
-                if (rBtn) rBtn.classList.add('active');
-            }
-
-            const header = document.querySelector('.header');
-            if(tabId === 'beranda') {
-                header.classList.remove('header-minimal');
-            } else {
-                header.classList.add('header-minimal');
-            }
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+function switchTab(tabId, element) {
+    if (element && element.classList.contains('active')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+    }
+    
+    const currentActive = document.querySelector('.app-page.active-page');
+    if (currentActive && currentActive.id && currentActive.id !== 'tab-pencarian') {
+        previousTabBeforeSearch = currentActive.id.replace(/^tab-/, '');
+    }
+    
+    document.querySelectorAll('.app-page').forEach(page => {
+        page.classList.remove('active-page');
+    });
+    
+    const targetPage = document.getElementById('tab-' + tabId);
+    if (targetPage) {
+        targetPage.classList.add('active-page');
+    }
+    
+    if (tabId === 'beranda' || tabId === 'berita') {
+        loadBeritaRealtime();
+    } else if (tabId === 'riwayat') {
+        loadRiwayatPerangkatRealtime();
+    } else if (tabId === 'video') {
+        if (videoFeedCache.length > 0) {
+            buildVideoCategoryBar(videoFeedCache);
+            renderVideoFeedCards(videoFeedCache);
+        } else {
+            loadVideoFeedRealtime();
         }
+    }
+    
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(nav => {
+        nav.classList.remove('active');
+    });
+    if (element) {
+        element.classList.add('active');
+    } else if (tabId === 'riwayat') {
+        const rBtn = document.getElementById('nav-btn-riwayat');
+        if (rBtn) rBtn.classList.add('active');
+    }
+    
+    const header = document.querySelector('.header');
+    if (header) {
+        if (tabId === 'beranda') {
+            header.classList.remove('header-minimal');
+        } else {
+            header.classList.add('header-minimal');
+        }
+    }
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exitSearchPageToPreviousTab() {
+    const target = previousTabBeforeSearch || 'beranda';
+    const navBtn = document.getElementById('nav-btn-' + target);
+    switchTab(target, navBtn || null);
+}
 
         // ==========================================
         // 1. CAROUSEL HERO LOGIC
@@ -5777,6 +5904,472 @@ async function shareCurrentNewsDetail() {
     }
 }
 
+function getActiveTabId() {
+    const activePage = document.querySelector('.app-page.active-page');
+    if (!activePage || !activePage.id) return 'beranda';
+    return activePage.id.replace(/^tab-/, '');
+}
+
+function renderSearchStatusBanner(containerId, query, matchCount, labelHalaman) {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+
+    const existing = host.querySelector('.global-search-status-bar');
+    if (existing) existing.remove();
+
+    if (!query) return;
+
+    const bannerHtml = `
+        <div class="global-search-status-bar" style="grid-column: 1 / -1; width: 100%;">
+            <span>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Hasil cari "<b>${escapeHtmlText(query)}</b>" di ${escapeHtmlText(labelHalaman)}: <b>${matchCount}</b> item
+            </span>
+            <button type="button" class="btn-clear-global-search" onclick="clearGlobalSearch()">
+                <i class="fa-solid fa-xmark"></i> Reset
+            </button>
+        </div>
+    `;
+    host.insertAdjacentHTML('afterbegin', bannerHtml);
+}
+
+function removeSearchStatusBanner(containerId) {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+    const existing = host.querySelector('.global-search-status-bar');
+    if (existing) existing.remove();
+}
+
+function getMatchingBeritaItems(q) {
+    const allItems = Object.values(newsData || {});
+    if (!q) return allItems;
+    return allItems.filter(item => {
+        if (!item) return false;
+        const hay = [
+            item.judul,
+            item.deskripsi,
+            item.lokasi,
+            item.kategori,
+            item.label,
+            item.pembuat
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+        return hay.includes(q);
+    });
+}
+
+function getMatchingVideoItems(q) {
+    const allItems = Array.isArray(videoFeedCache) ? videoFeedCache : [];
+    if (!q) return allItems;
+    return allItems.filter(item => {
+        if (!item) return false;
+        const hay = [
+            item.noId,
+            item.judul,
+            item.deskripsi,
+            item.kategori,
+            item.tanggal
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+        return hay.includes(q);
+    });
+}
+
+async function openSearchResultsPage(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    const qLower = q.toLowerCase();
+
+    const currentActive = document.querySelector('.app-page.active-page');
+    if (currentActive && currentActive.id && currentActive.id !== 'tab-pencarian') {
+        previousTabBeforeSearch = currentActive.id.replace(/^tab-/, '');
+    }
+
+    document.querySelectorAll('.app-page').forEach(page => page.classList.remove('active-page'));
+    const searchPage = document.getElementById('tab-pencarian');
+    if (searchPage) searchPage.classList.add('active-page');
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(nav => nav.classList.remove('active'));
+    const header = document.querySelector('.header');
+    if (header) header.classList.add('header-minimal');
+
+    const subtitleEl = document.getElementById('searchPageSubtitle');
+    if (subtitleEl) {
+        subtitleEl.textContent = q ? `Kata kunci: "${q}"` : 'Menampilkan semua berita & video';
+    }
+
+    if (Object.keys(newsData || {}).length === 0) {
+        await loadBeritaRealtime();
+    }
+    if (!Array.isArray(videoFeedCache) || videoFeedCache.length === 0) {
+        await loadVideoFeedRealtime();
+    }
+
+    const matchedBerita = getMatchingBeritaItems(qLower);
+    const matchedVideo = getMatchingVideoItems(qLower);
+
+    const beritaCountEl = document.getElementById('searchBeritaCount');
+    const videoCountEl = document.getElementById('searchVideoCount');
+    if (beritaCountEl) beritaCountEl.textContent = String(matchedBerita.length);
+    if (videoCountEl) videoCountEl.textContent = String(matchedVideo.length);
+
+    const beritaListHost = document.getElementById('searchResultsBeritaList');
+    if (beritaListHost) {
+        if (matchedBerita.length === 0) {
+            beritaListHost.innerHTML = `
+                <div style="text-align:center; padding:1.5rem; background:#ffffff; border-radius:1rem; border:1px dashed #cbd5e1; color:#64748b; font-size:0.8rem;">
+                    Tidak ada berita atau informasi yang cocok dengan "<b>${escapeHtmlText(q)}</b>".
+                </div>
+            `;
+        } else {
+            beritaListHost.innerHTML = matchedBerita.map(item => {
+                const katSafe = (item.kategori || 'Umum').toString().trim();
+                return `
+                    <div class="detik-news-card" onclick="openNewsDetail(${item.id})">
+                        <div class="detik-news-content">
+                            <span class="detik-news-category" style="color: ${getKategoriColor(katSafe)}; font-weight: bold;">${escapeHtmlText(katSafe)}</span>
+                            <h4 class="detik-news-title">${escapeHtmlText(item.judul || 'Tanpa Judul')}</h4>
+                            <div class="detik-news-time">
+                                <i class="fa-regular fa-clock"></i> ${escapeHtmlText(timeAgo(item.tanggal))}
+                            </div>
+                        </div>
+                        <img src="${escapeHtmlAttr(item.foto)}" class="detik-news-thumb" alt="Thumbnail" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    const videoListHost = document.getElementById('searchResultsVideoList');
+    if (videoListHost) {
+        if (matchedVideo.length === 0) {
+            videoListHost.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align:center; padding:1.75rem 1rem; background:#ffffff; border-radius:1.25rem; border:1px dashed #cbd5e1; color:#64748b; font-size:0.82rem;">
+                    Tidak ada video yang cocok dengan "<b>${escapeHtmlText(q)}</b>".
+                </div>
+            `;
+        } else {
+            videoListHost.innerHTML = matchedVideo.map(item => {
+                const origIdx = videoFeedCache.indexOf(item);
+                const delayMs = Math.min(Math.max(origIdx, 0) * 65, 420);
+                const tglText = item.tanggal ? formatTanggalIdClient(item.tanggal, false) : '-';
+                const embedInfo = resolveVideoEmbedInfo(item.linkVideo);
+                const posterSrc = getVideoCardPoster(item, embedInfo);
+
+                return `
+                    <article class="video-card-modern" style="animation-delay: ${delayMs}ms;">
+                        <div class="video-top-overlay-bar">
+                            <span class="video-cat-badge">
+                                <i class="fa-solid fa-tag"></i>
+                                <span>${escapeHtmlText(item.kategori || 'Umum')}</span>
+                            </span>
+                            <span class="video-id-chip">No. ID: ${escapeHtmlText(item.noId || '-')}</span>
+                        </div>
+
+                        <div class="video-player-stage" id="searchVideoStage-${origIdx}">
+                            <button type="button" class="video-poster-trigger" onclick="activateSearchVideoInCard(${origIdx})">
+                                <img src="${escapeHtmlAttr(posterSrc)}" alt="${escapeHtmlAttr(item.judul)}" class="video-poster-bg-img" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                                <span class="video-poster-scrim"></span>
+                                <span class="video-poster-content">
+                                    <span class="video-play-circle">
+                                        <i class="fa-solid fa-play" style="margin-left: 2px;"></i>
+                                    </span>
+                                    <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; color: #ffffff;">
+                                        Putar Video
+                                    </span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div class="video-caption-dropup-panel" id="searchVideoDropup-${origIdx}">
+                            <div class="video-caption-header" onclick="toggleSearchVideoDropup(${origIdx}, event)">
+                                <h3 class="video-card-title">${escapeHtmlText(item.judul)}</h3>
+                                <button type="button" class="video-dropup-toggle-btn" aria-label="Buka atau tutup deskripsi">
+                                    <i class="fa-solid fa-chevron-up"></i>
+                                </button>
+                            </div>
+                            <p class="video-card-desc" onclick="toggleSearchVideoDropup(${origIdx}, event)">
+                                ${escapeHtmlText(item.deskripsi)}
+                            </p>
+                            <div class="video-card-footer">
+                                <span><i class="fa-regular fa-calendar"></i> ${escapeHtmlText(tglText)}</span>
+                                <span class="video-dropup-hint" id="searchVideoDropupHint-${origIdx}" onclick="toggleSearchVideoDropup(${origIdx}, event)">
+                                    Klik untuk buka deskripsi
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function activateSearchVideoInCard(idx) {
+    const stage = document.getElementById(`searchVideoStage-${idx}`);
+    const item = videoFeedCache[idx];
+    if (!stage || !item) return;
+
+    const info = resolveVideoEmbedInfo(item.linkVideo);
+    if (!info.src) return;
+
+    if (info.type === 'video') {
+        const posterSrc = getVideoCardPoster(item, info);
+        stage.innerHTML = `
+            <video
+                src="${escapeHtmlAttr(info.src)}"
+                poster="${escapeHtmlAttr(posterSrc)}"
+                controls
+                autoplay
+                playsinline
+                preload="metadata"
+            ></video>
+        `;
+        const vid = stage.querySelector('video');
+        if (vid && typeof vid.play === 'function') {
+            vid.play().catch(() => {});
+        }
+    } else {
+        const frameClass = info.isDrive ? 'drive-portrait-frame' : '';
+        stage.innerHTML = `
+            <iframe
+                class="${frameClass}"
+                src="${escapeHtmlAttr(info.src)}"
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowfullscreen
+                referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+        `;
+    }
+}
+
+function toggleSearchVideoDropup(origIdx, event) {
+    if (event && typeof event.stopPropagation === 'function') {
+        event.stopPropagation();
+    }
+    const panel = document.getElementById(`searchVideoDropup-${origIdx}`);
+    const hint = document.getElementById(`searchVideoDropupHint-${origIdx}`);
+    if (!panel) return;
+
+    const isExpanded = panel.classList.toggle('is-expanded');
+    if (hint) {
+        hint.textContent = isExpanded ? 'Tutup deskripsi' : 'Klik untuk buka deskripsi';
+    }
+}
+
+function filterBeritaTabSearch(q) {
+    const feedList = document.getElementById('newsFeedList');
+    if (!feedList) return;
+
+    const cards = feedList.querySelectorAll('.detik-news-card');
+    const emptyMsg = feedList.querySelector('.search-empty-berita');
+    if (emptyMsg) emptyMsg.remove();
+
+    let count = 0;
+    cards.forEach(card => {
+        const text = (card.textContent || '').toLowerCase();
+        const subcats = (card.getAttribute('data-subcat') || '').toLowerCase();
+        if (text.includes(q) || subcats.includes(q)) {
+            card.style.display = 'flex';
+            count++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    const sentinel = document.getElementById('halamanBeritaSentinel');
+    if (sentinel) sentinel.classList.add('is-hidden');
+
+    renderSearchStatusBanner('newsFeedList', q, count, 'Berita');
+
+    if (count === 0) {
+        feedList.insertAdjacentHTML(
+            'beforeend',
+            `<div class="search-empty-berita" style="text-align:center; padding:1.5rem; color:#64748b; font-size:0.82rem;">Tidak ada berita ditemukan untuk kata kunci "${escapeHtmlText(q)}".</div>`
+        );
+    }
+}
+
+function filterRiwayatTabSearch(q) {
+    const container = document.getElementById('riwayatListContainer');
+    if (!container) return;
+
+    const cards = container.querySelectorAll('.riwayat-card-item');
+    const emptyMsg = container.querySelector('.search-empty-riwayat');
+    if (emptyMsg) emptyMsg.remove();
+
+    let count = 0;
+    cards.forEach(card => {
+        const text = (card.textContent || '').toLowerCase();
+        if (text.includes(q)) {
+            card.style.display = '';
+            count++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    renderSearchStatusBanner('riwayatListContainer', q, count, 'Riwayat');
+
+    if (count === 0) {
+        container.insertAdjacentHTML(
+            'beforeend',
+            `<div class="search-empty-riwayat" style="text-align:center; padding:1.5rem; background:#ffffff; border-radius:1rem; border:1px solid #e2e8f0; color:#64748b; font-size:0.8rem;">Tidak ada riwayat pengaduan yang cocok dengan "${escapeHtmlText(q)}".</div>`
+        );
+    }
+}
+
+function filterVideoTabSearch(q) {
+    const grid = document.getElementById('videoFeedGrid');
+    if (!grid) return;
+
+    const baseList = videoActiveCategory === 'ALL'
+        ? videoFeedCache
+        : videoFeedCache.filter(it => String(it.kategori || 'Umum').trim().toLowerCase() === videoActiveCategory.toLowerCase());
+
+    const matched = baseList.filter(it => {
+        const hay = [
+            it.noId,
+            it.judul,
+            it.deskripsi,
+            it.kategori,
+            it.tanggal
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+        return hay.includes(q);
+    });
+
+    if (matched.length === 0) {
+        grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2.25rem 1rem; color: #64748b; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 1.25rem;">
+                <i class="fa-solid fa-magnifying-glass fa-xl" style="margin-bottom: 0.5rem; color: #94a3b8;"></i>
+                <p style="margin: 0; font-size: 0.85rem; font-weight: 600;">Tidak ada video yang cocok dengan "${escapeHtmlText(q)}".</p>
+            </div>
+        `;
+        renderSearchStatusBanner('videoFeedGrid', q, 0, 'Video');
+        return;
+    }
+
+    grid.innerHTML = matched.map((item) => {
+        const origIdx = videoFeedCache.indexOf(item);
+        const delayMs = Math.min(origIdx * 65, 420);
+        const tglText = item.tanggal ? formatTanggalIdClient(item.tanggal, false) : '-';
+        const embedInfo = resolveVideoEmbedInfo(item.linkVideo);
+        const posterSrc = getVideoCardPoster(item, embedInfo);
+
+        return `
+            <article class="video-card-modern" style="animation-delay: ${delayMs}ms;">
+                <div class="video-top-overlay-bar">
+                    <span class="video-cat-badge">
+                        <i class="fa-solid fa-tag"></i>
+                        <span>${escapeHtmlText(item.kategori || 'Umum')}</span>
+                    </span>
+                    <span class="video-id-chip">No. ID: ${escapeHtmlText(item.noId || '-')}</span>
+                </div>
+
+                <div class="video-player-stage" id="videoStage-${origIdx}">
+                    <button type="button" class="video-poster-trigger" onclick="activateVideoPlayerInCard(${origIdx})">
+                        <img src="${escapeHtmlAttr(posterSrc)}" alt="${escapeHtmlAttr(item.judul)}" class="video-poster-bg-img" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'">
+                        <span class="video-poster-scrim"></span>
+                        <span class="video-poster-content">
+                            <span class="video-play-circle">
+                                <i class="fa-solid fa-play" style="margin-left: 2px;"></i>
+                            </span>
+                            <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; color: #ffffff;">
+                                Putar Video
+                            </span>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="video-caption-dropup-panel" id="videoDropup-${origIdx}">
+                    <div class="video-caption-header" onclick="toggleVideoDescDropup(${origIdx}, event)">
+                        <h3 class="video-card-title">${escapeHtmlText(item.judul)}</h3>
+                        <button type="button" class="video-dropup-toggle-btn" aria-label="Buka atau tutup deskripsi">
+                            <i class="fa-solid fa-chevron-up"></i>
+                        </button>
+                    </div>
+
+                    <p class="video-card-desc" onclick="toggleVideoDescDropup(${origIdx}, event)">
+                        ${escapeHtmlText(item.deskripsi)}
+                    </p>
+
+                    <div class="video-card-footer">
+                        <span><i class="fa-regular fa-calendar"></i> ${escapeHtmlText(tglText)}</span>
+                        <span class="video-dropup-hint" id="videoDropupHint-${origIdx}" onclick="toggleVideoDescDropup(${origIdx}, event)">
+                            Klik untuk buka deskripsi
+                        </span>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+
+    renderSearchStatusBanner('videoFeedGrid', q, matched.length, 'Video');
+}
+
+function handleSearch() {
+    const input = document.getElementById('searchInput');
+    const rawQuery = input ? input.value.trim() : '';
+
+    if (!rawQuery) {
+        showToast('Ketik kata kunci terlebih dahulu lalu klik tombol panah.', 'info');
+        return;
+    }
+
+    const activeTab = getActiveTabId();
+
+    // Di halaman Beranda, klik panah langsung membuka halaman baru hasil pencarian (Berita & Video)
+    if (activeTab === 'beranda' || activeTab === 'pencarian') {
+        openSearchResultsPage(rawQuery);
+        return;
+    }
+
+    const qLower = rawQuery.toLowerCase();
+    if (activeTab === 'berita') {
+        filterBeritaTabSearch(qLower);
+    } else if (activeTab === 'riwayat') {
+        filterRiwayatTabSearch(qLower);
+    } else if (activeTab === 'video') {
+        filterVideoTabSearch(qLower);
+    }
+}
+
+function clearGlobalSearch() {
+    const input = document.getElementById('searchInput');
+    if (input) input.value = '';
+
+    removeSearchStatusBanner('newsFeedList');
+    removeSearchStatusBanner('riwayatListContainer');
+    removeSearchStatusBanner('videoFeedGrid');
+
+    const activeTab = getActiveTabId();
+    if (activeTab === 'pencarian') {
+        exitSearchPageToPreviousTab();
+    } else if (activeTab === 'berita') {
+        document.querySelectorAll('#newsFeedList .detik-news-card').forEach(c => { c.style.display = 'flex'; });
+        const emptyMsg = document.querySelector('#newsFeedList .search-empty-berita');
+        if (emptyMsg) emptyMsg.remove();
+        updateBeritaSentinelState('halamanBerita');
+    } else if (activeTab === 'riwayat') {
+        document.querySelectorAll('#riwayatListContainer .riwayat-card-item').forEach(c => { c.style.display = ''; });
+        const emptyMsg = document.querySelector('#riwayatListContainer .search-empty-riwayat');
+        if (emptyMsg) emptyMsg.remove();
+    } else if (activeTab === 'video') {
+        renderVideoFeedCards(videoFeedCache);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSearch();
+            }
+        });
+    }
+});
+
         // ==========================================
         // 6. UTILITIES
         // ==========================================
@@ -6827,6 +7420,57 @@ function activateVideoPlayerInCard(idx) {
     }
 }
 
+function buildVideoShareUrl(item) {
+    try {
+        const url = new URL(window.location.href);
+        const shareId = (item && (item.noId || item.id || item.judul)) ?
+            String(item.noId || item.id || item.judul).trim() :
+            "";
+        if (shareId) {
+            url.searchParams.set("video", shareId);
+        }
+        return url.toString();
+    } catch (_) {
+        return (item && item.linkVideo) ? String(item.linkVideo) : window.location.href;
+    }
+}
+
+async function shareVideoCard(idx, event) {
+    if (event && typeof event.stopPropagation === "function") {
+        event.stopPropagation();
+    }
+    
+    const item = videoFeedCache[idx];
+    if (!item) return;
+    
+    const title = item.judul || "Video Satria Damkar";
+    const kategori = item.kategori ? `[${item.kategori}] ` : "";
+    const shareUrl = buildVideoShareUrl(item);
+    const directVideoLink = item.linkVideo ? `\nLink Video: ${item.linkVideo}` : "";
+    const shareText = `${kategori}${title}${directVideoLink}`;
+    
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: title,
+                text: shareText,
+                url: shareUrl
+            });
+            showToast("Video siap dibagikan ke sosial media!", "success");
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+        }
+    }
+    
+    const copied = await copyTextToClipboardReliable(`${shareText}\n${shareUrl}`);
+    if (copied) {
+        showToast("Tautan video disalin ke clipboard!", "success");
+    } else {
+        showToast("Gagal membagikan tautan video.", "error");
+    }
+}
+
 function renderVideoFeedCards(items) {
     const grid = document.getElementById("videoFeedGrid");
     if (!grid) return;
@@ -6891,11 +7535,17 @@ function renderVideoFeedCards(items) {
                             </p>
 
                             <div class="video-card-footer">
-                                <span><i class="fa-regular fa-calendar"></i> ${escapeHtmlText(tglText)}</span>
-                                <span class="video-dropup-hint" id="videoDropupHint-${origIdx}" onclick="toggleVideoDescDropup(${origIdx}, event)">
-                                    Klik untuk buka deskripsi
-                                </span>
-                            </div>
+    <span><i class="fa-regular fa-calendar"></i> ${escapeHtmlText(tglText)}</span>
+    <div style="display:flex; align-items:center; gap:0.45rem;">
+        <span class="video-dropup-hint" id="videoDropupHint-${origIdx}" onclick="toggleVideoDescDropup(${origIdx}, event)">
+            Deskripsi
+        </span>
+        <button type="button" class="video-share-btn" onclick="shareVideoCard(${origIdx}, event)" aria-label="Bagikan Video" title="Bagikan ke Sosial Media">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>Share</span>
+        </button>
+    </div>
+</div>
                         </div>
                     </article>
                 `;
