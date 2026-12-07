@@ -6080,35 +6080,37 @@ function openEmergencyModal() {
         }
 
         function normalizeBeritaItem(raw, fallbackId) {
-            if (Array.isArray(raw)) {
-                return {
-                    id: fallbackId,
-                    judul: raw[0] || 'Tanpa Judul',
-                    deskripsi: raw[1] || '',
-                    tanggal: raw[2] || '',
-                    lokasi: raw[3] || '-',
-                    kategori: raw[4] || 'Umum',
-                    label: raw[5] || 'Berita',
-                    teratas: raw[6] || '',
-                    pembuat: raw[7] || 'Humas Damkar',
-                    foto: raw[8] || 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'
-                };
-            }
-            
-            const obj = raw || {};
-            return {
-                id: obj.id ?? fallbackId,
-                judul: obj.judul ?? obj.title ?? obj.Judul ?? 'Tanpa Judul',
-                deskripsi: obj.deskripsi ?? obj.isi ?? obj.konten ?? obj.Deskripsi ?? '',
-                tanggal: obj.tanggal ?? obj.date ?? obj.Tanggal ?? '',
-                lokasi: obj.lokasi ?? obj.Lokasi ?? '-',
-                kategori: obj.kategori ?? obj.category ?? obj.Kategori ?? 'Umum',
-                label: obj.label ?? obj.Label ?? 'Berita',
-                teratas: obj.teratas ?? obj.headline ?? obj.Teratas ?? '',
-                pembuat: obj.pembuat ?? obj.author ?? obj.Pembuat ?? 'Humas Damkar',
-                foto: obj.foto ?? obj.image ?? obj.gambar ?? obj.Foto ?? 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600'
-            };
-        }
+    if (Array.isArray(raw)) {
+        return {
+            id: fallbackId,
+            judul: raw[0] || 'Tanpa Judul',
+            deskripsi: raw[1] || '',
+            tanggal: raw[2] || '',
+            lokasi: raw[3] || '-',
+            kategori: raw[4] || 'Umum',
+            label: raw[5] || 'Berita',
+            teratas: raw[6] || '',
+            pembuat: raw[7] || 'Humas Damkar',
+            foto: raw[8] || 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600',
+            foto2: (raw[9] || '').toString().trim()
+        };
+    }
+    
+    const obj = raw || {};
+    return {
+        id: obj.id ?? fallbackId,
+        judul: obj.judul ?? obj.title ?? obj.Judul ?? 'Tanpa Judul',
+        deskripsi: obj.deskripsi ?? obj.isi ?? obj.konten ?? obj.Deskripsi ?? '',
+        tanggal: obj.tanggal ?? obj.date ?? obj.Tanggal ?? '',
+        lokasi: obj.lokasi ?? obj.Lokasi ?? '-',
+        kategori: obj.kategori ?? obj.category ?? obj.Kategori ?? 'Umum',
+        label: obj.label ?? obj.Label ?? 'Berita',
+        teratas: obj.teratas ?? obj.headline ?? obj.Teratas ?? '',
+        pembuat: obj.pembuat ?? obj.author ?? obj.Pembuat ?? 'Humas Damkar',
+        foto: obj.foto ?? obj.image ?? obj.gambar ?? obj.Foto ?? 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600',
+        foto2: (obj.foto2 ?? obj.gambar2 ?? obj.image2 ?? obj.Foto2 ?? '').toString().trim()
+    };
+}
 
         // ==========================================
         // DEEP-LINK SHARE BERITA (BUKA DETAIL OTOMATIS)
@@ -6429,12 +6431,10 @@ function openNewsDetail(id) {
     clearBeritaUrlParam();
     
     const detailImgEl = document.getElementById('newsDetailImg');
-if (detailImgEl) {
-    detailImgEl.crossOrigin = "anonymous";
-    detailImgEl.src = data.foto;
-}
-    
-    document.getElementById('newsDetailImg').src = data.foto;
+    if (detailImgEl) {
+        detailImgEl.crossOrigin = "anonymous";
+        detailImgEl.src = normalizeDriveImageUrl(data.foto) || data.foto;
+    }
     document.getElementById('newsDetailTitle').innerText = data.judul;
     document.getElementById('newsDetailDate').innerText = formatDateModal(data.tanggal);
     
@@ -6449,12 +6449,52 @@ if (detailImgEl) {
     badge.style.marginBottom = '0.65rem';
     badge.style.borderRadius = '15px';
     
-    let rawText = data.deskripsi || 'Tidak ada deskripsi rinci.';
-    if (data.lokasi) {
-        rawText = `<strong>${data.lokasi}</strong> - ${rawText}`;
+    const rawDeskripsi = (data.deskripsi || 'Tidak ada deskripsi rinci.').toString().trim();
+    let paragraphs = rawDeskripsi
+        .split(/\r?\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+    
+    // Jika teks panjang tanpa enter, pecah otomatis tiap 3 kalimat menjadi paragraf
+    if (paragraphs.length <= 1 && rawDeskripsi.length > 320) {
+        const sentences = rawDeskripsi.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [rawDeskripsi];
+        const grouped = [];
+        for (let i = 0; i < sentences.length; i += 3) {
+            grouped.push(sentences.slice(i, i + 3).join('').trim());
+        }
+        if (grouped.length > 1) paragraphs = grouped;
     }
     
-    const formattedContent = rawText.split('\n').filter(p => p.trim() !== '').map(p => `<p>${p}</p>`).join('');
+    // Sisipkan lokasi di awal paragraf pertama
+    if (data.lokasi && data.lokasi !== '-' && paragraphs.length > 0) {
+        paragraphs[0] = `<strong>${escapeHtmlText(data.lokasi)}</strong> - ${paragraphs[0]}`;
+    }
+    
+    // Siapkan gambar ke-2 dari kolom J (foto2)
+    const foto2Raw = (data.foto2 || '').toString().trim();
+    const foto2Url = foto2Raw ? normalizeDriveImageUrl(foto2Raw) : '';
+    const foto2Html = foto2Url ?
+        `
+            <figure style="margin: 0.85rem 0; border-radius: 0.875rem; overflow: hidden; border: 1px solid #e2e8f0; background: #ffffff;">
+                <img src="${escapeHtmlAttr(foto2Url)}" alt="Foto Pendukung Berita"
+                     style="width: 100%; max-height: 240px; object-fit: cover; display: block;"
+                     onerror="this.closest('figure').style.display='none';">
+            </figure>
+        ` :
+        '';
+    
+    // Posisikan di tengah teks (setelah paragraf ke-4 / index 3 jika >= 5 paragraf, atau di tengah)
+    const insertAfterIdx = paragraphs.length >= 5 ?
+        3 :
+        Math.max(0, Math.floor(paragraphs.length / 2) - 1);
+    
+    const formattedContent = paragraphs.length > 0 ?
+        paragraphs.map((p, idx) => {
+            const pTag = `<p style="margin: 0;">${p}</p>`;
+            return foto2Html && idx === insertAfterIdx ? (pTag + foto2Html) : pTag;
+        }).join('') + (foto2Html && insertAfterIdx >= paragraphs.length ? foto2Html : '') :
+        foto2Html;
+    
     document.getElementById('newsDetailContent').innerHTML = formattedContent;
     
     const sidebarCard = document.querySelector('#newsDetailModal .modal-card.lg');
