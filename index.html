@@ -6428,6 +6428,12 @@ function openNewsDetail(id) {
     // Bersihkan ?berita= dari URL saat dibuka agar jika ditutup lalu di-refresh tidak muncul lagi
     clearBeritaUrlParam();
     
+    const detailImgEl = document.getElementById('newsDetailImg');
+if (detailImgEl) {
+    detailImgEl.crossOrigin = "anonymous";
+    detailImgEl.src = data.foto;
+}
+    
     document.getElementById('newsDetailImg').src = data.foto;
     document.getElementById('newsDetailTitle').innerText = data.judul;
     document.getElementById('newsDetailDate').innerText = formatDateModal(data.tanggal);
@@ -6457,14 +6463,131 @@ function openNewsDetail(id) {
     openModal('newsDetailModal');
 }
 
+function resolveNewsImageCandidates(item) {
+    const raw = (item && (item.foto || item.image || item.gambar)) ? String(item.foto || item.image || item.gambar).trim() : "";
+    if (!raw) return [];
+    
+    const candidates = [];
+    const normalized = normalizeDriveImageUrl(raw);
+    if (normalized) candidates.push(normalized);
+    if (raw && raw !== normalized) candidates.push(raw);
+    
+    // Jika link Google Drive, tambahkan kandidat URL alternatif
+    const driveMatch = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+        raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+        normalized.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    
+    if (driveMatch && driveMatch[1]) {
+        const fileId = driveMatch[1];
+        candidates.push(`https://lh3.googleusercontent.com/d/${fileId}`);
+        candidates.push(`https://drive.google.com/uc?export=download&id=${fileId}`);
+        candidates.push(`https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`);
+    }
+    
+    return [...new Set(candidates)];
+}
+
+function guessImageExtensionAndMime(mimeType, urlStr) {
+    const m = (mimeType || "").toLowerCase();
+    if (m.includes("png")) return { ext: "png", mime: "image/png" };
+    if (m.includes("webp")) return { ext: "webp", mime: "image/webp" };
+    if (m.includes("gif")) return { ext: "gif", mime: "image/gif" };
+    if (m.includes("jpeg") || m.includes("jpg")) return { ext: "jpg", mime: "image/jpeg" };
+    
+    const lowerUrl = (urlStr || "").toLowerCase();
+    if (lowerUrl.includes(".png")) return { ext: "png", mime: "image/png" };
+    if (lowerUrl.includes(".webp")) return { ext: "webp", mime: "image/webp" };
+    if (lowerUrl.includes(".gif")) return { ext: "gif", mime: "image/gif" };
+    
+    return { ext: "jpg", mime: "image/jpeg" };
+}
+
+async function fetchNewsImageAsFile(item) {
+    const candidates = resolveNewsImageCandidates(item);
+    const safeSlug = (item && item.judul ? String(item.judul) : "berita-satria-damkar")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 40) || "berita-satria-damkar";
+    
+    for (let i = 0; i < candidates.length; i++) {
+        const url = candidates[i];
+        try {
+            const res = await fetch(url, { mode: "cors" });
+            if (!res.ok) continue;
+            
+            const contentType = (res.headers.get("content-type") || "").toLowerCase();
+            if (contentType.includes("text/html")) continue;
+            
+            const blob = await res.blob();
+            if (!blob || blob.size < 512) continue;
+            
+            const info = guessImageExtensionAndMime(blob.type || contentType, url);
+            const finalMime = (blob.type && blob.type.startsWith("image/")) ? blob.type : info.mime;
+            return new File([blob], `${safeSlug}.${info.ext}`, {
+                type: finalMime,
+                lastModified: Date.now()
+            });
+        } catch (_) {
+            // Coba kandidat berikutnya
+        }
+    }
+    
+    // Fallback: coba ambil dari elemen <img> yang sudah tampil di modal jika CORS fetch langsung gagal
+    try {
+        const imgEl = document.getElementById("newsDetailImg");
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+            const canvas = document.createElement("canvas");
+            canvas.width = imgEl.naturalWidth;
+            canvas.height = imgEl.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(imgEl, 0, 0);
+            
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+            if (blob && blob.size > 512) {
+                return new File([blob], `${safeSlug}.jpg`, {
+                    type: "image/jpeg",
+                    lastModified: Date.now()
+                });
+            }
+        }
+    } catch (_) {
+        // Canvas tainted jika server gambar tidak mengirim header Access-Control-Allow-Origin
+    }
+    
+    return null;
+}
+
 async function shareCurrentNewsDetail() {
     if (!activeNewsDetailItem) return;
+    
+    const btn = document.getElementById("btnShareNewsFloating");
+    const oriBtnHtml = btn ? btn.innerHTML : "";
     const title = activeNewsDetailItem.judul || "Berita Satria Damkar";
     const shareUrl = buildBeritaShareUrl(activeNewsDetailItem);
     const shareText = `${title} - Satria Damkar`;
     
-    if (navigator.share) {
-        try {
+    try {
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+        }
+        
+        const imageFile = await fetchNewsImageAsFile(activeNewsDetailItem);
+        
+        // 1. Jika browser mendukung share file gambar + teks + link
+        if (imageFile && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+            await navigator.share({
+                files: [imageFile],
+                title: title,
+                text: `${shareText}\n${shareUrl}`
+            });
+            showToast("Berita & gambar berhasil dibagikan!", "success");
+            return;
+        }
+        
+        // 2. Jika file tidak bisa disertakan (mis. desktop/browser tidak support share file), tetap bagikan teks + url
+        if (navigator.share) {
             await navigator.share({
                 title: title,
                 text: shareText,
@@ -6472,16 +6595,23 @@ async function shareCurrentNewsDetail() {
             });
             showToast("Berita berhasil dibagikan!", "success");
             return;
-        } catch (err) {
-            if (err && err.name === "AbortError") return;
         }
-    }
-    
-    const copied = await copyTextToClipboardReliable(`${shareText}\n${shareUrl}`);
-    if (copied) {
-        showToast("Tautan & judul berita berhasil disalin!", "success");
-    } else {
-        showToast("Tidak dapat menyalin tautan otomatis.", "error");
+        
+        // 3. Fallback salin teks + link ke clipboard
+        const copied = await copyTextToClipboardReliable(`${shareText}\n${shareUrl}`);
+        if (copied) {
+            showToast("Tautan & judul berita berhasil disalin!", "success");
+        } else {
+            showToast("Tidak dapat menyalin tautan otomatis.", "error");
+        }
+    } catch (err) {
+        if (err && err.name === "AbortError") return;
+        showToast("Gagal membagikan berita.", "error");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = oriBtnHtml;
+        }
     }
 }
 
