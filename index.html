@@ -2751,6 +2751,421 @@ body.hide-bottom-nav .bottom-nav {
 .video-share-btn:active {
     transform: scale(0.95);
 }
+
+/* --- DESAIN MODERN & ANIMASI SMOOTH MODAL TELEPON DARURAT --- */
+@keyframes emergencyCardEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes emergencyItemStagger {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes emergencyPanelExpand {
+    0% {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sirenPulseRing {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45), 0 12px 24px -6px rgba(127, 29, 29, 0.5);
+    }
+    70% {
+        box-shadow: 0 0 0 16px rgba(255, 255, 255, 0), 0 12px 24px -6px rgba(127, 29, 29, 0.5);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 12px 24px -6px rgba(127, 29, 29, 0.5);
+    }
+}
+
+@keyframes emergencySpin {
+    to { transform: rotate(360deg); }
+}
+
+#emergencyModal.modal-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.28s ease;
+    z-index: 9999;
+}
+
+#emergencyModal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.emergency-modal-sheet {
+    max-width: 460px;
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 1.65rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+    box-shadow: 0 28px 60px -15px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.6);
+    animation: emergencyCardEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#emergencyModal.hidden .emergency-modal-sheet {
+    transform: translateY(16px) scale(0.96);
+    opacity: 0;
+}
+
+.emergency-hero-header {
+    position: relative;
+    background: linear-gradient(145deg, #ef4444 0%, #b91c1c 55%, #7f1d1d 100%);
+    padding: 1.5rem 1.35rem 1.35rem;
+    text-align: center;
+    color: #ffffff;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.emergency-hero-glow {
+    position: absolute;
+    top: -45px;
+    right: -45px;
+    width: 150px;
+    height: 150px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.emergency-close-btn {
+    position: absolute;
+    top: 0.95rem;
+    right: 0.95rem;
+    z-index: 10;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.28);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.emergency-close-btn:hover {
+    background: rgba(15, 23, 42, 0.48);
+    transform: rotate(90deg);
+}
+
+.emergency-siren-ring {
+    width: 3.75rem;
+    height: 3.75rem;
+    margin: 0 auto 0.7rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    color: #ffffff;
+    animation: sirenPulseRing 2.1s infinite ease-out;
+}
+
+.emergency-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: rgba(15, 23, 42, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 0.22rem 0.68rem;
+    border-radius: 9999px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fef2f2;
+    margin-bottom: 0.45rem;
+}
+
+.emergency-hero-title {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+.emergency-hero-subtitle {
+    margin: 0.28rem 0 0;
+    font-size: 0.74rem;
+    color: #fecaca;
+    line-height: 1.4;
+}
+
+.emergency-contacts-scroll {
+    padding: 1.05rem 1.15rem 1.25rem;
+    overflow-y: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.emergency-loading-box {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: #ffffff;
+    border-radius: 1.15rem;
+    border: 1px solid #e2e8f0;
+}
+
+.emergency-spinner-ring {
+    width: 2rem;
+    height: 2rem;
+    margin: 0 auto;
+    border-radius: 9999px;
+    border: 3px solid #fee2e2;
+    border-top-color: #dc2626;
+    animation: emergencySpin 0.75s linear infinite;
+}
+
+.emergency-category-card {
+    border-radius: 1.15rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    opacity: 0;
+    animation: emergencyItemStagger 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+
+.emergency-category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -12px rgba(15, 23, 42, 0.3);
+}
+
+/* Variasi warna background card per kategori */
+.emergency-cat-theme-0 {
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+    border-left: 5px solid #e11d48;
+}
+
+.emergency-cat-theme-1 {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-left: 5px solid #2563eb;
+}
+
+.emergency-cat-theme-2 {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-left: 5px solid #d97706;
+}
+
+.emergency-cat-theme-3 {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-left: 5px solid #059669;
+}
+
+.emergency-cat-theme-4 {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-left: 5px solid #7c3aed;
+}
+
+.emergency-cat-theme-5 {
+    background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+    border-left: 5px solid #0891b2;
+}
+
+.emergency-category-trigger {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.emergency-category-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.emergency-category-icon-badge {
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: #0f172a;
+    flex-shrink: 0;
+}
+
+.emergency-category-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.emergency-category-sub {
+    display: block;
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 0.1rem;
+}
+
+.emergency-category-chevron {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.emergency-category-card.is-open .emergency-category-chevron {
+    transform: rotate(180deg);
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.emergency-numbers-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed rgba(15, 23, 42, 0.14);
+}
+
+.emergency-category-card.is-open .emergency-numbers-drawer {
+    display: flex;
+    animation: emergencyPanelExpand 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.emergency-entry-group {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 0.85rem;
+    padding: 0.6rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.emergency-action-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.emergency-action-row.single-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.btn-emergency-call,
+.btn-emergency-wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    padding: 0.62rem 0.8rem;
+    border-radius: 0.8rem;
+    font-size: 0.77rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.btn-emergency-call {
+    background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 16px -5px rgba(220, 38, 38, 0.45);
+}
+
+.btn-emergency-call:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px -5px rgba(220, 38, 38, 0.58);
+}
+
+.btn-emergency-call:active {
+    transform: scale(0.97);
+}
+
+.btn-emergency-wa {
+    background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 16px -5px rgba(22, 163, 74, 0.42);
+}
+
+.btn-emergency-wa:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px -5px rgba(22, 163, 74, 0.55);
+}
+
+.btn-emergency-wa:active {
+    transform: scale(0.97);
+}
+
+.emergency-footer-note {
+    padding: 0.78rem 1.2rem;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.71rem;
+    color: #475569;
+    line-height: 1.35;
+    flex-shrink: 0;
+}
+
 </style>
 </head>
 <body>
@@ -2823,7 +3238,7 @@ body.hide-bottom-nav .bottom-nav {
                                 <span class="btn-call-sos-icon">
                                     <i class="fa-solid fa-phone-volume"></i>
                                 </span>
-                                <span>HUBUNGI 112</span>
+                                <span>Hubungi Kami</span>
                                 <i class="fa-solid fa-chevron-right btn-call-sos-arrow"></i>
                             </button>
                         </div>
@@ -3523,68 +3938,42 @@ body.hide-bottom-nav .bottom-nav {
     </div>
 </div>
 
-    <!-- Modal 1: SOS Emergency Call 112 -->
-    <div id="emergencyModal" class="modal-overlay hidden">
-        <div class="modal-card">
-            <div class="modal-header-emergency">
-                <button onclick="closeModal('emergencyModal')" class="btn-modal-close">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-                <div class="emergency-icon-circle">
-                    <i class="fa-solid fa-phone-volume" style="font-size: 1.875rem;"></i>
-                </div>
-                <h3 class="modal-title-lg">Panggilan Darurat 112</h3>
-                <p class="modal-subtitle-red">Layanan Bebas Pulsa & Bebas Tarif 24 Jam Nonstop</p>
+    <!-- Modal 1: Panggilan Darurat Realtime (Sheet 'Nomor Darurat') -->
+<div id="emergencyModal" class="modal-overlay hidden">
+    <div class="modal-card lg emergency-modal-sheet">
+        <div class="emergency-hero-header">
+            <div class="emergency-hero-glow"></div>
+            <button type="button" onclick="closeModal('emergencyModal')" class="emergency-close-btn" aria-label="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="emergency-siren-ring">
+                <i class="fa-solid fa-phone-volume"></i>
             </div>
-
-            <div class="emergency-options-list">
-                <a href="tel:112" class="emergency-option-item red">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <div class="opt-icon-box red">
-                            <i class="fa-solid fa-fire"></i>
-                        </div>
-                        <div>
-                            <p style="font-size: 0.875rem; font-weight: 800;">Darurat Kebakaran</p>
-                            <p style="font-size: 11px; color: #b91c1c; font-weight: 400;">Gedung, Rumah, Lahan, Pabrik</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-phone" style="color: #dc2626;"></i>
-                </a>
-
-                <a href="tel:112" class="emergency-option-item blue">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <div class="opt-icon-box blue">
-                            <i class="fa-solid fa-hand-holding-hand"></i>
-                        </div>
-                        <div>
-                            <p style="font-size: 0.875rem; font-weight: 800;">Penyelamatan & Rescue</p>
-                            <p style="font-size: 11px; color: #1d4ed8; font-weight: 400;">Tawon, Ular, Banjir, Terjebak</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-phone" style="color: #2563eb;"></i>
-                </a>
-
-                <a href="tel:112" class="emergency-option-item amber">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <div class="opt-icon-box amber">
-                            <i class="fa-solid fa-kit-medical"></i>
-                        </div>
-                        <div>
-                            <p style="font-size: 0.875rem; font-weight: 800;">Medis Darurat</p>
-                            <p style="font-size: 11px; color: #92400e; font-weight: 400;">Pertolongan Pertama Bencana</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-phone" style="color: #d97706;"></i>
-                </a>
+            
+            <div class="emergency-live-pill">
+                <span class="beacon-dot"></span>
+                <span>SIAGA 24 JAM &bull; REALTIME</span>
             </div>
-
-            <div class="modal-footer-info">
-                <p>
-                    <i class="fa-solid fa-circle-info" style="color: #f59e0b;"></i> Menyampaikan laporan palsu dapat dikenakan sanksi pidana.
-                </p>
+            
+            <h3 class="emergency-hero-title">Panggilan &amp; WhatsApp Darurat</h3>
+            <p class="emergency-hero-subtitle">Hubungi langsung layanan darurat terdekat saat kondisi genting</p>
+        </div>
+        
+        <div id="emergencyContactsList" class="emergency-contacts-scroll">
+            <div class="emergency-loading-box">
+                <div class="emergency-spinner-ring"></div>
+                <p style="margin: 0.65rem 0 0; font-size: 0.8rem; font-weight: 700; color: #334155;">Menghubungkan daftar nomor darurat...</p>
+                <span style="font-size: 0.7rem; color: #64748b;">Sinkronisasi sheet Nomor Darurat</span>
             </div>
         </div>
+        
+        <div class="emergency-footer-note">
+            <i class="fa-solid fa-shield-halved" style="color: #dc2626; flex-shrink: 0;"></i>
+            <span>Gunakan layanan darurat secara bijak. Informasi palsu atau main-main dapat dikenakan sanksi.</span>
+        </div>
     </div>
+</div>
 
     <!-- Modal 2: Form Lapor Kejadian (Sidebar / Drawer Style + Sticky Submit Button) -->
     <div id="reportModal" class="modal-overlay hidden">
@@ -4234,7 +4623,7 @@ function buildTrackingFingerprint(status, dataOrMsg) {
                                 <i class="fa-solid fa-hourglass-half fa-2x" style="color:#d97706; margin-bottom:0.65rem;"></i>
                                 <div style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:0.35rem;">${escapeHtmlText(kodeTiket)}</div>
                                 <p style="font-weight:800; color:#b45309; font-size:0.95rem; margin:0 0 0.25rem;">${escapeHtmlText(msgText)}</p>
-                                <p style="font-size:0.74rem; color:#78350f; margin:0;">No.ID belum tercatat pada kolom L sheet Laporan Warga.</p>
+                                <p style="font-size:0.74rem; color:#78350f; margin:0;">Laporan anda sedang dalam proses peninjaun personel damkar</p>
                             </div>
                         `;
                 if (!silent) showToast(msgText, 'info');
@@ -4584,8 +4973,177 @@ function exitSearchPageToPreviousTab() {
     document.body.style.overflow = 'auto';
 }
 
+let emergencyContactsCache = [];
+
+function sanitizePhoneDigits(rawPhone) {
+    return String(rawPhone || "").replace(/[^0-9+]/g, "").trim();
+}
+
+function formatWhatsAppUrl(rawWa) {
+    let digits = String(rawWa || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+    }
+    return `https://wa.me/${digits}`;
+}
+
+function getEmergencyCategoryIcon(categoryName) {
+    const k = String(categoryName || "").toLowerCase();
+    if (k.includes("damkar") || k.includes("kebakaran") || k.includes("api")) {
+        return "fa-fire-extinguisher";
+    }
+    if (k.includes("polisi") || k.includes("kamtibmas") || k.includes("keamanan")) {
+        return "fa-shield-halved";
+    }
+    if (k.includes("medis") || k.includes("ambulans") || k.includes("rs") || k.includes("kesehatan")) {
+        return "fa-truck-medical";
+    }
+    if (k.includes("sar") || k.includes("bpbd") || k.includes("bencana") || k.includes("rescue")) {
+        return "fa-life-ring";
+    }
+    return "fa-phone-volume";
+}
+
+function toggleEmergencyCategoryCard(cardId) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    
+    const willOpen = !card.classList.contains("is-open");
+    
+    // Tutup kartu kategori lain agar tampilan tetap ringkas dan fokus
+    document.querySelectorAll("#emergencyContactsList .emergency-category-card.is-open").forEach((other) => {
+        if (other.id !== cardId) {
+            other.classList.remove("is-open");
+        }
+    });
+    
+    card.classList.toggle("is-open", willOpen);
+}
+
+function renderEmergencyContactsList(items) {
+    const container = document.getElementById("emergencyContactsList");
+    if (!container) return;
+    
+    const list = Array.isArray(items) ? items : [];
+    if (list.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 1.85rem 1rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 1.15rem; color: #64748b; animation: emergencyItemStagger 0.35s ease forwards;">
+                <i class="fa-solid fa-phone-slash fa-lg" style="color: #94a3b8; margin-bottom: 0.45rem;"></i>
+                <p style="margin: 0; font-size: 0.8rem; font-weight: 700; color: #334155;">Belum ada data pada sheet Nomor Darurat.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Kelompokkan berdasarkan Kategori (Kolom C) sambil mempertahankan urutan kemunculan
+    const groupedMap = new Map();
+    list.forEach((item) => {
+        const katName = String(item.kategori || "Umum").trim() || "Umum";
+        const key = katName.toLowerCase();
+        if (!groupedMap.has(key)) {
+            groupedMap.set(key, {
+                kategori: katName,
+                entries: []
+            });
+        }
+        groupedMap.get(key).entries.push({
+            telpon: String(item.telpon || "").trim(),
+            whatsapp: String(item.whatsapp || "").trim()
+        });
+    });
+    
+    const categories = Array.from(groupedMap.values());
+    
+    container.innerHTML = categories.map((group, idx) => {
+        const cardId = `emergencyCatCard-${idx}`;
+        const themeClass = `emergency-cat-theme-${idx % 6}`;
+        const iconClass = getEmergencyCategoryIcon(group.kategori);
+        const delayMs = Math.min(idx * 75, 450);
+        
+        const entriesHtml = group.entries.map((entry) => {
+            const telHref = entry.telpon ? `tel:${sanitizePhoneDigits(entry.telpon)}` : "";
+            const waHref = entry.whatsapp ? formatWhatsAppUrl(entry.whatsapp) : "";
+            const hasBoth = Boolean(telHref && waHref);
+            
+            const telBtnHtml = telHref ?
+                `<a href="${escapeHtmlAttr(telHref)}" class="btn-emergency-call"><i class="fa-solid fa-phone"></i> <span>Telp: ${escapeHtmlText(entry.telpon)}</span></a>` :
+                "";
+            const waBtnHtml = waHref ?
+                `<a href="${escapeHtmlAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="btn-emergency-wa"><i class="fa-brands fa-whatsapp"></i> <span>WA: ${escapeHtmlText(entry.whatsapp)}</span></a>` :
+                "";
+            
+            return `
+                <div class="emergency-entry-group">
+                    <div class="emergency-action-row ${hasBoth ? "" : "single-col"}">
+                        ${telBtnHtml}
+                        ${waBtnHtml}
+                    </div>
+                </div>
+            `;
+        }).join("");
+        
+        return `
+            <div id="${cardId}" class="emergency-category-card ${themeClass}" style="animation-delay: ${delayMs}ms;">
+                <button type="button" class="emergency-category-trigger" onclick="toggleEmergencyCategoryCard('${cardId}')">
+                    <div class="emergency-category-left">
+                        <span class="emergency-category-icon-badge">
+                            <i class="fa-solid ${iconClass}"></i>
+                        </span>
+                        <div>
+                            <div class="emergency-category-name">${escapeHtmlText(group.kategori)}</div>
+                            <span class="emergency-category-sub">Ketuk untuk melihat nomor telepon &amp; WhatsApp</span>
+                        </div>
+                    </div>
+                    <span class="emergency-category-chevron">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </span>
+                </button>
+
+                <div class="emergency-numbers-drawer">
+                    ${entriesHtml}
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+async function loadNomorDaruratRealtime() {
+    const container = document.getElementById("emergencyContactsList");
+    if (emergencyContactsCache.length > 0) {
+        renderEmergencyContactsList(emergencyContactsCache);
+    }
+    
+    try {
+        const url = `${GAS_NEWS_URL}?action=getNomorDaruratUser&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const result = await res.json();
+        
+        if (result && result.status === "success" && Array.isArray(result.data)) {
+            emergencyContactsCache = result.data;
+            renderEmergencyContactsList(result.data);
+        } else if (emergencyContactsCache.length === 0 && container) {
+            container.innerHTML = `
+                <div style="text-align: center; padding: 1.5rem 1rem; background: #fff5f5; border: 1px solid #fecaca; border-radius: 1rem; color: #991b1b; font-size: 0.78rem;">
+                    ${escapeHtmlText((result && result.message) || "Gagal memuat data nomor darurat.")}
+                </div>
+            `;
+        }
+    } catch (err) {
+        console.error("Gagal memuat sheet Nomor Darurat:", err);
+        if (emergencyContactsCache.length === 0 && container) {
+            container.innerHTML = `
+                <div style="text-align: center; padding: 1.5rem 1rem; background: #fff5f5; border: 1px solid #fecaca; border-radius: 1rem; color: #991b1b; font-size: 0.78rem;">
+                    Gagal menghubungi server data Nomor Darurat.
+                </div>
+            `;
+        }
+    }
+}
+
 function openEmergencyModal() {
-    openModal('emergencyModal');
+    openModal("emergencyModal");
+    loadNomorDaruratRealtime();
 }
 
         function openReportModal(category = 'kebakaran') {
