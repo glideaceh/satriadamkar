@@ -8661,20 +8661,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     function markAsInstalled() {
-        try {
-            localStorage.setItem(INSTALLED_STORAGE_KEY, String(Date.now()));
-        } catch (_) {}
-        deferredInstallPrompt = null;
-        removeBannerPermanently();
+           deferredInstallPrompt = null;
+           hideBannerTemporarily();
     }
-    
+
     function isAlreadyInstalled() {
-        if (isStandaloneMode()) {
-            try {
-                localStorage.setItem(INSTALLED_STORAGE_KEY, String(Date.now()));
-            } catch (_) {}
-            return true;
-        }
+           return isStandaloneMode();
+    }
         
         try {
             const savedAt = Number(localStorage.getItem(INSTALLED_STORAGE_KEY));
