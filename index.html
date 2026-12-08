@@ -12,6 +12,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/glideaceh/satriadamkar/stylev3.css"> 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<link rel="manifest" href="./manifest.json">
     <style>
       /* Efek Hover untuk Card Tipe Berita (Warna Merah) */
 .news-card.tipe-berita:hover .news-card-title,
@@ -8638,19 +8639,18 @@ document.addEventListener("DOMContentLoaded", () => {
 // PWA MANAGER & FLOATING MOBILE INSTALL BANNER
 // ==========================================
 (function initSatriaPwa() {
-    const ICON_192 = "https://res.cloudinary.com/comaduw0/image/upload/v1796707352/launchericon-192x192.png";
-    const ICON_512 = "https://res.cloudinary.com/comaduw0/image/upload/v1796707341/launchericon-512x512.png";
-    const INSTALLED_STORAGE_KEY = "satria_damkar_pwa_installed_v1";
-
+    const INSTALLED_STORAGE_KEY = "satria_damkar_pwa_installed_at_v1";
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    
     const banner = document.getElementById("satriaPwaInstallBanner");
     const installBtn = document.getElementById("satriaPwaInstallBtn");
     const closeBtn = document.getElementById("satriaPwaCloseBtn");
     const descEl = document.getElementById("satriaPwaDesc");
-
+    
     let deferredInstallPrompt = null;
     let showTimer = null;
-    let isClosedInSession = false; // Hanya berlaku selama tab belum di-refresh
-
+    let isClosedInSession = false; // Hanya berlaku sampai halaman di-refresh
+    
     function isStandaloneMode() {
         return (
             window.matchMedia("(display-mode: standalone)").matches ||
@@ -8659,26 +8659,50 @@ document.addEventListener("DOMContentLoaded", () => {
             document.referrer.includes("android-app://")
         );
     }
-
+    
     function markAsInstalled() {
-    deferredInstallPrompt = null;
-    hideBannerTemporarily();
-}
+        try {
+            localStorage.setItem(INSTALLED_STORAGE_KEY, String(Date.now()));
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        removeBannerPermanently();
+    }
+    
     function isAlreadyInstalled() {
-    return isStandaloneMode();
-}
-
+        if (isStandaloneMode()) {
+            try {
+                localStorage.setItem(INSTALLED_STORAGE_KEY, String(Date.now()));
+            } catch (_) {}
+            return true;
+        }
+        
+        try {
+            const savedAt = Number(localStorage.getItem(INSTALLED_STORAGE_KEY));
+            if (!savedAt || Number.isNaN(savedAt)) {
+                return false;
+            }
+            const isWithinOneDay = (Date.now() - savedAt) < ONE_DAY_MS;
+            if (!isWithinOneDay) {
+                localStorage.removeItem(INSTALLED_STORAGE_KEY);
+                return false;
+            }
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+    
     function isMobileViewportOrDevice() {
         const isSmallScreen = window.innerWidth <= 767 || window.matchMedia("(max-width: 767px)").matches;
         const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
         return isSmallScreen || isMobileUa;
     }
-
+    
     function isIosSafari() {
         const ua = navigator.userAgent || "";
         return /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
     }
-
+    
     function removeBannerPermanently() {
         if (showTimer) {
             clearTimeout(showTimer);
@@ -8692,7 +8716,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }, 520);
     }
-
+    
     function hideBannerTemporarily() {
         if (showTimer) {
             clearTimeout(showTimer);
@@ -8704,13 +8728,12 @@ document.addEventListener("DOMContentLoaded", () => {
             if (banner) banner.classList.remove("is-mounted");
         }, 520);
     }
-
+    
     function showBannerSmooth() {
-        // Jangan tampilkan jika sudah terinstal, bukan mobile, atau sudah ditutup di sesi ini
         if (!banner || isAlreadyInstalled() || !isMobileViewportOrDevice() || isClosedInSession) {
             return;
         }
-
+        
         if (descEl) {
             if (isIosSafari() && !deferredInstallPrompt) {
                 descEl.textContent = "Tap Share lalu 'Add to Home Screen'";
@@ -8718,7 +8741,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 descEl.textContent = "Install agar akses App lebih cepat";
             }
         }
-
+        
         banner.classList.add("is-mounted");
         clearTimeout(showTimer);
         showTimer = setTimeout(() => {
@@ -8729,100 +8752,52 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }, 500);
     }
-
-    function setupDynamicManifest() {
-        const manifestLink = document.getElementById("pwaManifestLink");
-        if (!manifestLink) return;
-
-        const manifestObj = {
-            name: "SATRIA DAMKAR - Pemadam Kebakaran & Penyelamatan",
-            short_name: "SATRIA DAMKAR",
-            description: "Sistem Aksi Terpadu Responsif Inovatif - Layanan Damkar & Penyelamatan",
-            start_url: window.location.href,
-            scope: "./",
-            display: "standalone",
-            orientation: "portrait",
-            background_color: "#0f172a",
-            theme_color: "#b91c1c",
-            icons: [
-                {
-                    src: ICON_192,
-                    sizes: "192x192",
-                    type: "image/png",
-                    purpose: "any maskable"
-                },
-                {
-                    src: ICON_512,
-                    sizes: "512x512",
-                    type: "image/png",
-                    purpose: "any maskable"
-                }
-            ]
-        };
-
-        try {
-            const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-            manifestLink.href = URL.createObjectURL(blob);
-        } catch (_) {}
-    }
-
-    function setupServiceWorker() {
+    
+    // Daftarkan file sw.js asli yang ada di GitHub
+    function registerRealServiceWorker() {
         if (!("serviceWorker" in navigator)) return;
         if (window.location.hostname.includes("googleusercontent.com") || window.location.hostname.includes("script.google.com")) {
             return;
         }
-        const swCode = `
-            const CACHE_NAME = 'satria-damkar-pwa-v1';
-            self.addEventListener('install', (event) => {
-                self.skipWaiting();
-            });
-            self.addEventListener('activate', (event) => {
-                event.waitUntil(
-                    caches.keys().then((keys) => Promise.all(
-                        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-                    ))
-                );
-                self.clients.claim();
-            });
-            self.addEventListener('fetch', (event) => {
-                if (event.request.method !== 'GET') return;
-            });
-        `;
-        try {
-            const swBlob = new Blob([swCode], { type: "application/javascript" });
-            const swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (_) {}
+        
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js")
+                .then((reg) => {
+                    console.log("Service Worker SATRIA DAMKAR terdaftar:", reg.scope);
+                })
+                .catch((err) => {
+                    console.warn("Gagal mendaftarkan Service Worker:", err);
+                });
+        });
     }
-
+    
     if (isAlreadyInstalled()) {
         if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
         return;
     }
-
-    setupDynamicManifest();
-    setupServiceWorker();
-
+    
+    registerRealServiceWorker();
+    
     window.addEventListener("beforeinstallprompt", (e) => {
         if (isAlreadyInstalled()) return;
         e.preventDefault();
         deferredInstallPrompt = e;
         showBannerSmooth();
     });
-
+    
     window.addEventListener("appinstalled", () => {
         markAsInstalled();
         if (typeof showToast === "function") {
             showToast("SATRIA DAMKAR berhasil diinstal!", "success");
         }
     });
-
+    
     window.matchMedia("(display-mode: standalone)").addEventListener("change", (evt) => {
         if (evt.matches) {
             markAsInstalled();
         }
     });
-
+    
     window.addEventListener("resize", () => {
         if (isAlreadyInstalled()) {
             removeBannerPermanently();
@@ -8834,7 +8809,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showBannerSmooth();
         }
     });
-
+    
     if (installBtn) {
         installBtn.addEventListener("click", async () => {
             if (deferredInstallPrompt) {
@@ -8856,23 +8831,25 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-
+    
     if (closeBtn) {
         closeBtn.addEventListener("click", () => {
-            isClosedInSession = true; // Hanya menyembunyikan sampai halaman di-refresh
+            isClosedInSession = true;
             hideBannerTemporarily();
         });
     }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        if (isAlreadyInstalled()) {
-            removeBannerPermanently();
-            return;
-        }
-        if (isMobileViewportOrDevice()) {
+    
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!isAlreadyInstalled() && isMobileViewportOrDevice()) {
+                showBannerSmooth();
+            }
+        });
+    } else {
+        if (!isAlreadyInstalled() && isMobileViewportOrDevice()) {
             showBannerSmooth();
         }
-    });
+    }
 })();
 
     </script>
