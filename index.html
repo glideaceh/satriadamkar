@@ -8639,8 +8639,12 @@ document.addEventListener("DOMContentLoaded", () => {
 // PWA MANAGER & FLOATING MOBILE INSTALL BANNER
 // ==========================================
 (function initSatriaPwa() {
-    const INSTALLED_STORAGE_KEY = "satria_damkar_pwa_installed_at_v1";
-    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    // Bersihkan sisa kunci localStorage versi sebelumnya jika pernah tersimpan
+    try {
+        localStorage.removeItem("satria_damkar_pwa_installed_v1");
+        localStorage.removeItem("satria_damkar_pwa_installed_at_v1");
+        localStorage.removeItem("satria_damkar_pwa_dismissed_v1");
+    } catch (_) {}
     
     const banner = document.getElementById("satriaPwaInstallBanner");
     const installBtn = document.getElementById("satriaPwaInstallBtn");
@@ -8650,6 +8654,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let deferredInstallPrompt = null;
     let showTimer = null;
     let isClosedInSession = false; // Hanya berlaku sampai halaman di-refresh
+    let isInstalledInCurrentPage = false; // Sembunyikan saat baru saja selesai install di tab ini
     
     function isStandaloneMode() {
         return (
@@ -8661,28 +8666,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     function markAsInstalled() {
-           deferredInstallPrompt = null;
-           hideBannerTemporarily();
+        isInstalledInCurrentPage = true;
+        deferredInstallPrompt = null;
+        hideBannerTemporarily();
     }
-
+    
     function isAlreadyInstalled() {
-           return isStandaloneMode();
-    }
-        
-        try {
-            const savedAt = Number(localStorage.getItem(INSTALLED_STORAGE_KEY));
-            if (!savedAt || Number.isNaN(savedAt)) {
-                return false;
-            }
-            const isWithinOneDay = (Date.now() - savedAt) < ONE_DAY_MS;
-            if (!isWithinOneDay) {
-                localStorage.removeItem(INSTALLED_STORAGE_KEY);
-                return false;
-            }
-            return true;
-        } catch (_) {
-            return false;
-        }
+        return isStandaloneMode() || isInstalledInCurrentPage;
     }
     
     function isMobileViewportOrDevice() {
@@ -8694,20 +8684,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function isIosSafari() {
         const ua = navigator.userAgent || "";
         return /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-    }
-    
-    function removeBannerPermanently() {
-        if (showTimer) {
-            clearTimeout(showTimer);
-            showTimer = null;
-        }
-        if (!banner) return;
-        banner.classList.remove("is-visible");
-        setTimeout(() => {
-            if (banner && banner.parentNode) {
-                banner.parentNode.removeChild(banner);
-            }
-        }, 520);
     }
     
     function hideBannerTemporarily() {
@@ -8764,7 +8740,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
     
-    if (isAlreadyInstalled()) {
+    // Jika dibuka dari aplikasi PWA terinstal (standalone), hapus banner dari DOM
+    if (isStandaloneMode()) {
         if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
         return;
     }
@@ -8772,9 +8749,11 @@ document.addEventListener("DOMContentLoaded", () => {
     registerRealServiceWorker();
     
     window.addEventListener("beforeinstallprompt", (e) => {
-        if (isAlreadyInstalled()) return;
+        if (isStandaloneMode()) return;
         e.preventDefault();
         deferredInstallPrompt = e;
+        // Jika sebelumnya sempat install lalu di-uninstall dan browser memicu prompt lagi, reset flag halaman
+        isInstalledInCurrentPage = false;
         showBannerSmooth();
     });
     
@@ -8793,7 +8772,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     window.addEventListener("resize", () => {
         if (isAlreadyInstalled()) {
-            removeBannerPermanently();
+            hideBannerTemporarily();
             return;
         }
         if (!isMobileViewportOrDevice()) {
