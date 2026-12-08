@@ -1,21 +1,22 @@
 {
   "name": "Satria Damkar",
   "short_name": "Satria Damkar",
-  "description": "aplikasi layanan digital untuk pelaporan kebakaran, permintaan bantuan rescue, informasi siaga, dan edukasi keselamatan guna mewujudkan pelayanan yang cepat dan tanggap",
-  "start_url": "./",
+  "description": "Aplikasi layanan digital untuk pelaporan kebakaran, permintaan bantuan rescue, informasi siaga, dan edukasi keselamatan guna mewujudkan pelayanan yang cepat dan tanggap",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "000",
+  "theme_color": "#b91c1c",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icon-192x192.png",
+      "src": "https://res.cloudinary.com/comaduw0/image/upload/v1796707352/launchericon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512x512.png",
+      "src": "https://res.cloudinary.com/comaduw0/image/upload/v1796707341/launchericon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
