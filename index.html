@@ -3166,36 +3166,216 @@ body.hide-bottom-nav .bottom-nav {
     flex-shrink: 0;
 }
 
+/* ======================================================== */
+/* FLOATING PWA INSTALL BANNER (KHUSUS MOBILE)              */
+/* ======================================================== */
+@keyframes pwaBannerFloat {
+    0%, 100% {
+        box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+    50% {
+        box-shadow: 0 18px 38px -6px rgba(185, 28, 28, 0.36), 0 0 0 1px rgba(254, 202, 202, 0.28);
+    }
+}
+
+@keyframes pwaInstallShimmer {
+    0% { transform: translateX(-140%) skewX(-20deg); }
+    40%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+.satria-pwa-banner {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .satria-pwa-banner.is-mounted {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 12px);
+        left: 12px;
+        right: 12px;
+        z-index: 10005;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(127, 29, 29, 0.90) 100%);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        opacity: 0;
+        transform: translateY(-135%) scale(0.95);
+        transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+        animation: pwaBannerFloat 3.4s infinite ease-in-out;
+    }
+
+    .satria-pwa-banner.is-mounted.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.satria-pwa-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.satria-pwa-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+.satria-pwa-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.satria-pwa-title {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.satria-pwa-desc {
+    font-size: 11px;
+    line-height: 1.3;
+    color: #fecaca;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.satria-pwa-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.satria-pwa-install-btn {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: 11px;
+    padding: 8px 13px;
+    background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+    color: #991b1b;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.satria-pwa-install-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.18), transparent);
+    animation: pwaInstallShimmer 3.2s infinite;
+    pointer-events: none;
+}
+
+.satria-pwa-install-btn:active {
+    transform: scale(0.94);
+}
+
+.satria-pwa-close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.satria-pwa-close-btn:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.brand-logo-box {
+    width: 3rem;
+    height: 3rem;
+    background-color: #ffffff;
+    border-radius: 1rem;
+    padding: 0.1rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease;
+    cursor: pointer;
+}
+
+.brand-logo-icon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border-radius: 0.75rem;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 2rem !important;
+}
+
 </style>
 </head>
 <body>
 
     <!-- Top Header Curve & Branding -->
-    <header class="header">
-        <div class="header-blob-1"></div>
-        <div class="header-blob-2"></div>
-
-        <div class="header-container">
-            <div class="header-top-bar">
-                <div class="brand-wrapper">
-                    <div class="brand-logo-box" onclick="scrollToTop()">
-                        <div class="brand-logo-icon">
-                            <i class="fa-solid fa-fire-extinguisher"></i>
-                        </div>
-                    </div>
-                    <div class="brand-info">
-                        <div class="brand-title-row">
-                            <h1 class="brand-title">SATRIA DAMKAR</h1>
-                            <span class="badge-siaga">
-                                <span class="beacon-dot"></span>
-                                SIAGA 24 JAM
-                            </span>
-                        </div>
-                        <p class="brand-subtitle">Sistem Aksi Terpadu Responsif Inovatif</p>
-                        <p class="brand-motto">Cepat Merespons, Sigap Menyelamatkan, Siap Melindungi</p>
+<header class="header">
+    <div class="header-blob-1"></div>
+    <div class="header-blob-2"></div>
+    
+    <div class="header-container">
+        <div class="header-top-bar">
+            <div class="brand-wrapper">
+                <div class="brand-logo-box" onclick="scrollToTop()">
+                    <div class="brand-logo-icon">
+                        <img src="https://res.cloudinary.com/comaduw0/image/upload/v1795849444/Desain_Tanpa_Judul-removebg-preview.png" alt="Logo SATRIA DAMKAR" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                     </div>
                 </div>
+                <div class="brand-info">
+                    <div class="brand-title-row">
+                        <h1 class="brand-title">SATRIA DAMKAR</h1>
+                        <span class="badge-siaga">
+                            <span class="beacon-dot"></span>
+                            SIAGA 24 JAM
+                        </span>
+                    </div>
+                    <p class="brand-subtitle">Sistem Aksi Terpadu Responsif Inovatif</p>
+                    <p class="brand-motto">Cepat Merespons, Sigap Menyelamatkan, Siap Melindungi</p>
+                </div>
             </div>
+        </div>
 
             <!-- NEW ANIMATED SEARCH FORM -->
             <div class="search-container">
@@ -4212,6 +4392,23 @@ body.hide-bottom-nav .bottom-nav {
                 <i class="fa-solid fa-share-nodes"></i>
             </button>
         </div>
+    </div>
+</div>
+
+<!-- Floating PWA Install Banner (Mobile Only, Auto-Hide After Installed) -->
+<div id="satriaPwaInstallBanner" class="satria-pwa-banner" role="region" aria-label="Install Aplikasi Satria Damkar">
+    <div class="satria-pwa-left">
+        <img src="https://res.cloudinary.com/comaduw0/image/upload/v1796707352/launchericon-192x192.png" alt="Logo Satria Damkar" class="satria-pwa-icon">
+        <div class="satria-pwa-text">
+            <span class="satria-pwa-title">Install SATRIA DAMKAR</span>
+            <span id="satriaPwaDesc" class="satria-pwa-desc"> Install agar akses App lebih cepat</span>
+        </div>
+    </div>
+    <div class="satria-pwa-actions">
+        <button type="button" id="satriaPwaInstallBtn" class="satria-pwa-install-btn">Install</button>
+        <button type="button" id="satriaPwaCloseBtn" class="satria-pwa-close-btn" aria-label="Tutup notifikasi install">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
     </div>
 </div>
 
@@ -8436,6 +8633,247 @@ async function loadVideoFeedRealtime() {
 document.addEventListener("DOMContentLoaded", () => {
     loadVideoFeedRealtime();
 });
+
+// ==========================================
+// PWA MANAGER & FLOATING MOBILE INSTALL BANNER
+// ==========================================
+(function initSatriaPwa() {
+    const ICON_192 = "https://res.cloudinary.com/comaduw0/image/upload/v1796707352/launchericon-192x192.png";
+    const ICON_512 = "https://res.cloudinary.com/comaduw0/image/upload/v1796707341/launchericon-512x512.png";
+    const INSTALLED_STORAGE_KEY = "satria_damkar_pwa_installed_v1";
+
+    const banner = document.getElementById("satriaPwaInstallBanner");
+    const installBtn = document.getElementById("satriaPwaInstallBtn");
+    const closeBtn = document.getElementById("satriaPwaCloseBtn");
+    const descEl = document.getElementById("satriaPwaDesc");
+
+    let deferredInstallPrompt = null;
+    let showTimer = null;
+    let isClosedInSession = false; // Hanya berlaku selama tab belum di-refresh
+
+    function isStandaloneMode() {
+        return (
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: fullscreen)").matches ||
+            window.navigator.standalone === true ||
+            document.referrer.includes("android-app://")
+        );
+    }
+
+    function markAsInstalled() {
+    deferredInstallPrompt = null;
+    hideBannerTemporarily();
+}
+    function isAlreadyInstalled() {
+    return isStandaloneMode();
+}
+
+    function isMobileViewportOrDevice() {
+        const isSmallScreen = window.innerWidth <= 767 || window.matchMedia("(max-width: 767px)").matches;
+        const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+        return isSmallScreen || isMobileUa;
+    }
+
+    function isIosSafari() {
+        const ua = navigator.userAgent || "";
+        return /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    }
+
+    function removeBannerPermanently() {
+        if (showTimer) {
+            clearTimeout(showTimer);
+            showTimer = null;
+        }
+        if (!banner) return;
+        banner.classList.remove("is-visible");
+        setTimeout(() => {
+            if (banner && banner.parentNode) {
+                banner.parentNode.removeChild(banner);
+            }
+        }, 520);
+    }
+
+    function hideBannerTemporarily() {
+        if (showTimer) {
+            clearTimeout(showTimer);
+            showTimer = null;
+        }
+        if (!banner) return;
+        banner.classList.remove("is-visible");
+        setTimeout(() => {
+            if (banner) banner.classList.remove("is-mounted");
+        }, 520);
+    }
+
+    function showBannerSmooth() {
+        // Jangan tampilkan jika sudah terinstal, bukan mobile, atau sudah ditutup di sesi ini
+        if (!banner || isAlreadyInstalled() || !isMobileViewportOrDevice() || isClosedInSession) {
+            return;
+        }
+
+        if (descEl) {
+            if (isIosSafari() && !deferredInstallPrompt) {
+                descEl.textContent = "Tap Share lalu 'Add to Home Screen'";
+            } else {
+                descEl.textContent = "Install agar akses App lebih cepat";
+            }
+        }
+
+        banner.classList.add("is-mounted");
+        clearTimeout(showTimer);
+        showTimer = setTimeout(() => {
+            requestAnimationFrame(() => {
+                if (banner && !isAlreadyInstalled() && isMobileViewportOrDevice() && !isClosedInSession) {
+                    banner.classList.add("is-visible");
+                }
+            });
+        }, 500);
+    }
+
+    function setupDynamicManifest() {
+        const manifestLink = document.getElementById("pwaManifestLink");
+        if (!manifestLink) return;
+
+        const manifestObj = {
+            name: "SATRIA DAMKAR - Pemadam Kebakaran & Penyelamatan",
+            short_name: "SATRIA DAMKAR",
+            description: "Sistem Aksi Terpadu Responsif Inovatif - Layanan Damkar & Penyelamatan",
+            start_url: window.location.href,
+            scope: "./",
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#0f172a",
+            theme_color: "#b91c1c",
+            icons: [
+                {
+                    src: ICON_192,
+                    sizes: "192x192",
+                    type: "image/png",
+                    purpose: "any maskable"
+                },
+                {
+                    src: ICON_512,
+                    sizes: "512x512",
+                    type: "image/png",
+                    purpose: "any maskable"
+                }
+            ]
+        };
+
+        try {
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            manifestLink.href = URL.createObjectURL(blob);
+        } catch (_) {}
+    }
+
+    function setupServiceWorker() {
+        if (!("serviceWorker" in navigator)) return;
+        if (window.location.hostname.includes("googleusercontent.com") || window.location.hostname.includes("script.google.com")) {
+            return;
+        }
+        const swCode = `
+            const CACHE_NAME = 'satria-damkar-pwa-v1';
+            self.addEventListener('install', (event) => {
+                self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+                event.waitUntil(
+                    caches.keys().then((keys) => Promise.all(
+                        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                    ))
+                );
+                self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+                if (event.request.method !== 'GET') return;
+            });
+        `;
+        try {
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (_) {}
+    }
+
+    if (isAlreadyInstalled()) {
+        if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+        return;
+    }
+
+    setupDynamicManifest();
+    setupServiceWorker();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+        if (isAlreadyInstalled()) return;
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showBannerSmooth();
+    });
+
+    window.addEventListener("appinstalled", () => {
+        markAsInstalled();
+        if (typeof showToast === "function") {
+            showToast("SATRIA DAMKAR berhasil diinstal!", "success");
+        }
+    });
+
+    window.matchMedia("(display-mode: standalone)").addEventListener("change", (evt) => {
+        if (evt.matches) {
+            markAsInstalled();
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (isAlreadyInstalled()) {
+            removeBannerPermanently();
+            return;
+        }
+        if (!isMobileViewportOrDevice()) {
+            hideBannerTemporarily();
+        } else {
+            showBannerSmooth();
+        }
+    });
+
+    if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choiceResult = await deferredInstallPrompt.userChoice;
+                if (choiceResult && choiceResult.outcome === "accepted") {
+                    markAsInstalled();
+                } else {
+                    deferredInstallPrompt = null;
+                }
+            } else if (isIosSafari()) {
+                if (typeof showToast === "function") {
+                    showToast("Ketuk tombol Share lalu pilih 'Add to Home Screen'.", "info");
+                }
+            } else {
+                if (typeof showToast === "function") {
+                    showToast("Buka menu browser (⋮) lalu pilih 'Install app' atau 'Add to Home screen'.", "info");
+                }
+            }
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+            isClosedInSession = true; // Hanya menyembunyikan sampai halaman di-refresh
+            hideBannerTemporarily();
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (isAlreadyInstalled()) {
+            removeBannerPermanently();
+            return;
+        }
+        if (isMobileViewportOrDevice()) {
+            showBannerSmooth();
+        }
+    });
+})();
 
     </script>
 </body>
